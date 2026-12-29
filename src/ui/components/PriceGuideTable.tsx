@@ -26,7 +26,7 @@ export function PriceGuideTable({
             const target = catalogPath("", row.category);
             return (
               <tr key={row.category}>
-                <td>
+                <td className="bt-price-cat" data-label="Danh mục">
                   {linkCategories && href && onNavigate ? (
                     <a
                       className="bt-green-link"
@@ -39,9 +39,11 @@ export function PriceGuideTable({
                     <b>{row.category}</b>
                   )}
                 </td>
-                <td>{row.item}</td>
-                <td className="bt-price-col">{row.sellRange}</td>
-                <td>{row.buyRange}</td>
+                <td data-label="Mặt hàng">{row.item}</td>
+                <td className="bt-price-col" data-label="Giá bán tham khảo">
+                  {row.sellRange}
+                </td>
+                <td data-label="Thu mua tận nơi">{row.buyRange}</td>
               </tr>
             );
           })}

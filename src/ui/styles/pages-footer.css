@@ -888,7 +888,11 @@
   .bt-checkout-layout,
   .bt-why-split,
   .bt-pdp-desc-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bt-main-column,
+  .bt-panel {
+    min-width: 0;
   }
   .bt-shop-main .bt-product-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -904,7 +908,7 @@
     border-bottom: 1px solid var(--bt-green);
   }
   .bt-footer-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -1019,7 +1023,7 @@
   }
 
   .bt-hero-slide {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     min-height: 0;
   }
   .bt-hero-copy {
@@ -1033,9 +1037,15 @@
     display: none;
   }
 
+  .bt-section-bar {
+    flex-wrap: wrap;
+    gap: 0;
+  }
   .bt-section-ribbon {
+    flex: 1 1 auto;
     font-size: 14px;
-    padding: 9px 26px 9px 12px;
+    padding: 9px 12px;
+    clip-path: none;
   }
   .bt-service-grid,
   .bt-adv-grid,
@@ -1044,7 +1054,7 @@
   .bt-pdp-layout,
   .bt-form-grid,
   .bt-area-list {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .bt-mobile-bar {
