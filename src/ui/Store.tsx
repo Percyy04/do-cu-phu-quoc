@@ -57,6 +57,41 @@ function catalogPath(query = "", category = "") {
   return "/san-pham" + (params.size ? `?${params}` : "");
 }
 
+const buyingSteps = [
+  ["Chọn món đồ", "Xem ảnh, giá và tình trạng trong danh mục."],
+  ["Xác nhận còn hàng", "Gọi hoặc nhắn Zalo để hỏi về món bạn chọn."],
+  [
+    "Hẹn xem hoặc giao nhận",
+    "Thống nhất thời gian và cách nhận hàng với cửa hàng.",
+  ],
+] as const;
+
+const sellingSteps = [
+  ["Gửi thông tin món đồ", "Gửi ảnh, mô tả tình trạng và khu vực qua Zalo."],
+  ["Hẹn kiểm tra", "Cửa hàng liên hệ để hẹn xem đồ và định giá."],
+  [
+    "Thống nhất giá và bàn giao",
+    "Hai bên chốt giá, thời gian và cách giao nhận.",
+  ],
+] as const;
+
+function ProcessSteps({
+  steps,
+}: {
+  steps: readonly (readonly [string, string])[];
+}) {
+  return (
+    <ol className="market-process-steps">
+      {steps.map(([title, description]) => (
+        <li key={title}>
+          <b>{title}</b>
+          <p>{description}</p>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 function ContactActions() {
   return (
     <div className="market-actions">
@@ -446,14 +481,27 @@ export function Store({
                 </p>
               )}
             </section>
-            <section className="market-panel sell-callout">
-              <div>
-                <h2>Có đồ muốn bán?</h2>
-                <p>Gửi thông tin để cửa hàng liên hệ định giá.</p>
+            <section
+              className="market-section market-process"
+              aria-labelledby="market-process-title"
+            >
+              <h2 id="market-process-title">Quy trình mua bán đồ cũ</h2>
+              <div className="market-columns">
+                <section className="market-panel">
+                  <h3>Mua đồ cũ</h3>
+                  <ProcessSteps steps={buyingSteps} />
+                  <a className="market-secondary" href={href("/san-pham")}>
+                    Xem đồ đang bán <ArrowRight size={18} />
+                  </a>
+                </section>
+                <section className="market-panel">
+                  <h3>Bán đồ cũ</h3>
+                  <ProcessSteps steps={sellingSteps} />
+                  <a className="market-secondary" href={href("/thu-mua")}>
+                    Gửi đồ cần bán <ArrowRight size={18} />
+                  </a>
+                </section>
               </div>
-              <a className="primary" href={href("/thu-mua")}>
-                Gửi đồ cần bán <ArrowRight size={18} />
-              </a>
             </section>
           </>
         ) : unavailable ? (
@@ -534,12 +582,7 @@ export function Store({
               </section>
               <section className="market-panel">
                 <h2>Quy trình thu mua</h2>
-                <ol>
-                  <li>Gửi tên món đồ, tình trạng và khu vực.</li>
-                  <li>Cửa hàng gọi lại để hẹn xem và định giá.</li>
-                  <li>Hai bên thống nhất giá trước khi giao nhận.</li>
-                </ol>
-                <p>Có ảnh món đồ? Gửi qua Zalo để cửa hàng xem trước.</p>
+                <ProcessSteps steps={sellingSteps} />
                 <ContactActions />
               </section>
             </div>

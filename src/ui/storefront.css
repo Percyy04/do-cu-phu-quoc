@@ -266,17 +266,33 @@
 .market-panel h2 {
   font-size: 22px;
 }
-.sell-callout {
-  background: var(--mint);
-  margin-top: 30px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 20px;
-  flex-wrap: wrap;
+.market-process > h2 {
+  margin-bottom: 14px;
 }
-.sell-callout p {
-  margin: 4px 0;
+.market-process .market-panel {
+  background: var(--mint);
+}
+.market-process .market-columns {
+  align-items: stretch;
+}
+.market-process h3 {
+  font-size: 21px;
+  margin: 0;
+}
+.market-process-steps {
+  margin: 16px 0 20px;
+  padding-left: 25px;
+}
+.market-process-steps li + li {
+  margin-top: 12px;
+}
+.market-process-steps li::marker {
+  color: var(--forest);
+  font-weight: 700;
+}
+.market-process-steps p {
+  margin: 3px 0 0;
+  color: #3b5d50;
 }
 .market-actions {
   display: flex;
