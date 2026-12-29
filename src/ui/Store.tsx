@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Heart,
@@ -15,12 +16,16 @@ import {
 import { browseCatalog, type Product } from "../domain/catalog.ts";
 import { InquiryForm, money } from "./InquiryForm.tsx";
 import { address, map, phone, telephone, zalo } from "./contact.ts";
+import { articles } from "./articles.ts";
 import "./storefront.css";
 
 const navigation = [
   ["/", "Trang chủ"],
+  ["/gioi-thieu", "Giới thiệu"],
   ["/san-pham", "Sản phẩm"],
   ["/thu-mua", "Thu mua"],
+  ["/quy-trinh", "Quy trình mua bán"],
+  ["/bai-viet", "Bài viết hữu ích"],
   ["/lien-he", "Liên hệ"],
 ] as const;
 
@@ -89,6 +94,50 @@ function ProcessSteps({
         </li>
       ))}
     </ol>
+  );
+}
+
+function TradeSteps({ href }: { href: (path: string) => string }) {
+  return (
+    <div className="market-columns">
+      <section className="market-panel">
+        <h3>Mua đồ cũ</h3>
+        <ProcessSteps steps={buyingSteps} />
+        <a className="market-secondary" href={href("/san-pham")}>
+          Xem đồ đang bán <ArrowRight size={18} />
+        </a>
+      </section>
+      <section className="market-panel">
+        <h3>Bán đồ cũ</h3>
+        <ProcessSteps steps={sellingSteps} />
+        <a className="market-secondary" href={href("/thu-mua")}>
+          Gửi đồ cần bán <ArrowRight size={18} />
+        </a>
+      </section>
+    </div>
+  );
+}
+
+function ArticleGrid({ href }: { href: (path: string) => string }) {
+  return (
+    <div className="market-articles">
+      {articles.map(({ slug, category, title, summary }) => (
+        <article key={slug} className="market-panel">
+          <small>{category}</small>
+          <h3>
+            <a href={href(`/bai-viet/${slug}`)}>{title}</a>
+          </h3>
+          <p>{summary}</p>
+          <a
+            className="market-back"
+            href={href(`/bai-viet/${slug}`)}
+            aria-label={`Đọc bài: ${title}`}
+          >
+            Đọc bài <ArrowRight size={16} />
+          </a>
+        </article>
+      ))}
+    </div>
   );
 }
 
@@ -297,6 +346,8 @@ export function Store({
   const main = useRef<HTMLElement>(null);
   const menu = useRef<HTMLButtonElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [categoryOpen, setCategoryOpen] = useState(false);
+  const categoryToggle = useRef<HTMLButtonElement>(null);
   const [saved, setSaved] = useState<string[]>(() => {
     try {
       const value: unknown = JSON.parse(localStorage.getItem("saved") ?? "[]");
@@ -326,7 +377,14 @@ export function Store({
   const item =
     productRoute &&
     items.find((item) => encodeURIComponent(item.id) === productRoute[1]);
-  const selected = productRoute ? "/san-pham" : pathname;
+  const articleRoute = /^\/bai-viet\/([^/]+)$/.exec(pathname);
+  const article =
+    articleRoute && articles.find(({ slug }) => slug === articleRoute[1]);
+  const selected = productRoute
+    ? "/san-pham"
+    : articleRoute
+      ? "/bai-viet"
+      : pathname;
   const href = (path: string) => (preview ? "#" + path : path);
 
   async function load() {
@@ -349,6 +407,7 @@ export function Store({
     function change() {
       setRoute(currentRoute(true));
       setMenuOpen(false);
+      setCategoryOpen(false);
       window.scrollTo(0, 0);
       main.current?.focus({ preventScroll: true });
     }
@@ -357,15 +416,17 @@ export function Store({
   }, [preview]);
 
   useEffect(() => {
-    const label = item
-      ? item.name
-      : (navigation.find(([path]) => path === selected)?.[1] ??
-        "Không tìm thấy");
+    const label = article
+      ? article.title
+      : item
+        ? item.name
+        : (navigation.find(([path]) => path === selected)?.[1] ??
+          "Không tìm thấy");
     document.title =
       selected === "/"
         ? `Mua bán đồ cũ tại Phú Quốc | ${brand}`
         : `${label} | ${brand}`;
-  }, [brand, item, selected]);
+  }, [article, brand, item, selected]);
 
   const unavailable =
     status !== "ready" && (pathname === "/san-pham" || !!productRoute);
@@ -448,7 +509,11 @@ export function Store({
         className="market-nav"
         aria-label="Điều hướng chính"
         onKeyDown={(event) => {
-          if (event.key === "Escape" && menuOpen) {
+          if (event.key !== "Escape") return;
+          if (categoryOpen) {
+            setCategoryOpen(false);
+            categoryToggle.current?.focus();
+          } else if (menuOpen) {
             setMenuOpen(false);
             menu.current?.focus();
           }
@@ -465,16 +530,68 @@ export function Store({
             <Menu size={20} /> Menu
           </button>
           <div id="market-links" className="market-links" data-open={menuOpen}>
-            {navigation.map(([path, label]) => (
-              <a
-                key={path}
-                href={href(path)}
-                aria-current={path === selected ? "page" : undefined}
-                onClick={() => setMenuOpen(false)}
-              >
-                {label}
-              </a>
-            ))}
+            {navigation.map(([path, label]) =>
+              path === "/san-pham" ? (
+                <div
+                  key={path}
+                  className="market-dropdown"
+                  onBlur={(event) => {
+                    if (!event.currentTarget.contains(event.relatedTarget))
+                      setCategoryOpen(false);
+                  }}
+                >
+                  <button
+                    className="category-toggle"
+                    ref={categoryToggle}
+                    data-current={selected === path}
+                    aria-expanded={categoryOpen}
+                    aria-controls="category-links"
+                    onClick={() => setCategoryOpen(!categoryOpen)}
+                  >
+                    {label} <ChevronDown size={16} />
+                  </button>
+                  <div
+                    id="category-links"
+                    className="category-links"
+                    hidden={!categoryOpen}
+                  >
+                    <a
+                      href={href(path)}
+                      onClick={() => {
+                        setCategoryOpen(false);
+                        setMenuOpen(false);
+                      }}
+                    >
+                      Tất cả sản phẩm
+                    </a>
+                    {categories.map((name) => (
+                      <a
+                        key={name}
+                        href={href(catalogPath("", name))}
+                        onClick={() => {
+                          setCategoryOpen(false);
+                          setMenuOpen(false);
+                        }}
+                      >
+                        {name}
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <a
+                  key={path}
+                  href={href(path)}
+                  aria-current={path === selected ? "page" : undefined}
+                  onClick={() => {
+                    setCategoryOpen(false);
+                    setMenuOpen(false);
+                  }}
+                >
+                  {label}
+                </a>
+              ),
+            )}
           </div>
           <a className="market-nav-location" href={map}>
             <MapPin size={17} /> Chỉ đường
@@ -487,7 +604,59 @@ export function Store({
             Bản demo dùng ảnh và thông tin sản phẩm mẫu.
           </p>
         )}
-        {pathname === "/" ? (
+        {pathname === "/gioi-thieu" ? (
+          <article className="market-panel market-reading">
+            <h1>Giới thiệu {brand}</h1>
+            <p>
+              Cửa hàng thu mua và bán lại nội thất, gia dụng và điện máy đã qua
+              sử dụng tại Phú Quốc.
+            </p>
+            <p>
+              Bạn có thể xem giá và tình trạng từng món trong danh mục rồi liên
+              hệ hẹn xem. Nếu có đồ cần thanh lý, hãy gửi thông tin và ảnh để
+              cửa hàng trao đổi về việc định giá.
+            </p>
+            <p>
+              <b>Địa chỉ:</b> {address}
+            </p>
+            <ContactActions />
+          </article>
+        ) : pathname === "/quy-trinh" ? (
+          <>
+            <div className="page-intro">
+              <h1>Quy trình mua bán đồ cũ</h1>
+            </div>
+            <TradeSteps href={href} />
+          </>
+        ) : pathname === "/bai-viet" ? (
+          <>
+            <div className="page-intro">
+              <h1>Bài viết hữu ích</h1>
+              <p>Cách kiểm tra đồ cũ, chuẩn bị thanh lý và hẹn giao nhận.</p>
+            </div>
+            <ArticleGrid href={href} />
+          </>
+        ) : article ? (
+          <>
+            <a className="market-back" href={href("/bai-viet")}>
+              <ArrowLeft size={18} /> Tất cả bài viết
+            </a>
+            <article className="market-panel market-reading">
+              <small>{article.category}</small>
+              <h1>{article.title}</h1>
+              <p className="article-intro">{article.summary}</p>
+              {article.sections.map(([title, body]) => (
+                <section key={title}>
+                  <h2>{title}</h2>
+                  <p>{body}</p>
+                </section>
+              ))}
+              <a className="market-secondary" href={href(article.action[1])}>
+                {article.action[0]} <ArrowRight size={18} />
+              </a>
+            </article>
+          </>
+        ) : pathname === "/" ? (
           <>
             <Slider href={href} />
             <section className="market-section">
@@ -523,22 +692,16 @@ export function Store({
               aria-labelledby="market-process-title"
             >
               <h2 id="market-process-title">Quy trình mua bán đồ cũ</h2>
-              <div className="market-columns">
-                <section className="market-panel">
-                  <h3>Mua đồ cũ</h3>
-                  <ProcessSteps steps={buyingSteps} />
-                  <a className="market-secondary" href={href("/san-pham")}>
-                    Xem đồ đang bán <ArrowRight size={18} />
-                  </a>
-                </section>
-                <section className="market-panel">
-                  <h3>Bán đồ cũ</h3>
-                  <ProcessSteps steps={sellingSteps} />
-                  <a className="market-secondary" href={href("/thu-mua")}>
-                    Gửi đồ cần bán <ArrowRight size={18} />
-                  </a>
-                </section>
+              <TradeSteps href={href} />
+            </section>
+            <section className="market-section">
+              <div className="market-heading">
+                <h2>Bài viết hữu ích</h2>
+                <a href={href("/bai-viet")}>
+                  Xem tất cả bài viết <ArrowRight size={16} />
+                </a>
               </div>
+              <ArticleGrid href={href} />
             </section>
           </>
         ) : unavailable ? (
@@ -683,7 +846,10 @@ export function Store({
           </>
         ) : (
           <section className="market-panel">
-            <h1>Không tìm thấy {productRoute ? "sản phẩm" : "trang"}</h1>
+            <h1>
+              Không tìm thấy{" "}
+              {productRoute ? "sản phẩm" : articleRoute ? "bài viết" : "trang"}
+            </h1>
             <p>
               {productRoute
                 ? "Món đồ này không còn hiển thị."

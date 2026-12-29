@@ -30,7 +30,17 @@ app.get("/do-cu", (req, res) => {
   );
 });
 app.get(
-  ["/admin", "/san-pham", "/san-pham/:id", "/thu-mua", "/lien-he"],
+  [
+    "/admin",
+    "/san-pham",
+    "/san-pham/:id",
+    "/thu-mua",
+    "/lien-he",
+    "/gioi-thieu",
+    "/quy-trinh",
+    "/bai-viet",
+    "/bai-viet/:slug",
+  ],
   (_, res) => res.sendFile("index.html", { root: "dist" }),
 );
 app.use(express.static("dist"));
