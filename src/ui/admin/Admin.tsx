@@ -165,7 +165,7 @@ export function Admin({ brand }: { brand: string }) {
             {name}
           </button>
         ))}
-        <a href="/">
+        <a href="/" target="_blank" rel="noopener noreferrer">
           <Store />
           Xem cửa hàng
           <ArrowUpRight />

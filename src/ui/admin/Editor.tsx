@@ -6,6 +6,7 @@ import {
   type Product,
   type Lead,
 } from "../../domain/catalog.ts";
+import { formatPriceInput, parsePriceInput } from "../money.ts";
 import { call } from "./client.ts";
 export type Edit =
   | { kind: "product"; item?: Product }
@@ -27,6 +28,9 @@ export function Editor({
   const item = edit.kind === "product" ? edit.item : undefined;
   const lead = edit.kind === "lead" ? edit.lead : undefined;
   const [images, setImages] = useState(item?.images ?? []);
+  const [priceText, setPriceText] = useState(() =>
+    formatPriceInput(item?.price),
+  );
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   useEffect(() => {
@@ -61,13 +65,17 @@ export function Editor({
       else if (lead) await call("/requests/" + lead.id, "PUT", data);
       else {
         if (!images.length) throw Error("Cần ít nhất một ảnh.");
+        const numericPrice = parsePriceInput(priceText);
+        if (!Number.isFinite(numericPrice) || numericPrice < 0 || numericPrice > 1e12) {
+          throw Error("Giá bán không hợp lệ.");
+        }
         await call(
           item ? "/products/" + item.id : "/products",
           item ? "PUT" : "POST",
           {
             ...data,
             images,
-            price: Number(data.price),
+            price: numericPrice,
             condition: data.condition + "%",
           },
         );
@@ -163,11 +171,34 @@ export function Editor({
                 Giá bán (₫)
                 <input
                   name="price"
-                  type="number"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="off"
                   required
-                  min={0}
-                  max={1e12}
-                  defaultValue={item?.price}
+                  placeholder="Ví dụ: 2.350.000"
+                  value={priceText}
+                  onChange={(e) => {
+                    const input = e.currentTarget;
+                    const raw = input.value;
+                    const caret = input.selectionStart ?? raw.length;
+                    const digitsBeforeCaret = raw
+                      .slice(0, caret)
+                      .replace(/\D/g, "").length;
+                    const formatted = formatPriceInput(raw);
+                    setPriceText(formatted);
+                    requestAnimationFrame(() => {
+                      let count = 0;
+                      let pos = formatted.length;
+                      for (let i = 0; i < formatted.length; i++) {
+                        if (count === digitsBeforeCaret) {
+                          pos = i;
+                          break;
+                        }
+                        if (/\d/.test(formatted[i])) count++;
+                      }
+                      input.setSelectionRange(pos, pos);
+                    });
+                  }}
                 />
               </label>
               <label>

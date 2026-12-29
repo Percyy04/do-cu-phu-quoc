@@ -34,6 +34,8 @@ app.get(
     "/admin",
     "/san-pham",
     "/san-pham/:id",
+    "/gio-hang",
+    "/thanh-toan",
     "/thu-mua",
     "/lien-he",
     "/gioi-thieu",

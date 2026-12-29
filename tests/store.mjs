@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import { products } from "../src/infrastructure/catalog.ts";
 import { browseCatalog, search } from "../src/domain/catalog.ts";
 import { submit } from "../src/application/request.ts";
+import { formatPriceInput, parsePriceInput } from "../src/ui/money.ts";
 test("Vietnamese search folds accents and respects category", () => {
   assert.equal(
-    search(products, "TU lanh duong dong", "Điện lạnh")[0].id,
+    search(products, "TU lanh duong dong", "Tủ lạnh cũ")[0].id,
     "fridge",
   );
   assert.equal(search(products, "tu lanh", "Nội thất").length, 0);
@@ -41,13 +42,36 @@ test("Catalog combines search, availability and price order without changing sto
   const filters = { query: "", category: "", inStock: true, sort: "price-asc" };
   assert.deepEqual(
     browseCatalog(items, filters).map(({ id }) => id),
-    ["chair", "fridge", "tv", "washer", "sample-ac"],
+    [
+      "chair",
+      "home-appliance",
+      "table-set",
+      "washer-toshiba",
+      "fridge",
+      "fridge-aqua",
+      "tv",
+      "washer",
+      "sample-ac",
+      "ac-panasonic",
+    ],
   );
   assert.deepEqual(
     browseCatalog(items, { ...filters, query: "tu lanh", inStock: false }).map(
       ({ id }) => id,
     ),
-    ["reserved", "fridge"],
+    ["reserved", "fridge", "fridge-aqua"],
   );
   assert.equal(items[0].id, "reserved");
+});
+
+test("Price input formats thousands with dots and parses cleanly", () => {
+  assert.equal(formatPriceInput(""), "");
+  assert.equal(formatPriceInput("0"), "0");
+  assert.equal(formatPriceInput("001000"), "1.000");
+  assert.equal(formatPriceInput("10000"), "10.000");
+  assert.equal(formatPriceInput("2350000"), "2.350.000");
+  assert.equal(formatPriceInput("99.999.999 đ"), "99.999.999");
+  assert.equal(parsePriceInput("2.350.000"), 2350000);
+  assert.equal(parsePriceInput("0"), 0);
+  assert.ok(Number.isNaN(parsePriceInput("")));
 });

@@ -1,4 +1,8 @@
 import { useState, type FormEvent } from "react";
+import { MessageCircle } from "lucide-react";
+import { brand } from "./brand.ts";
+import { zalo } from "./contact.ts";
+import { copyTextReliable } from "./useCart.ts";
 
 export function InquiryForm({
   product,
@@ -11,6 +15,8 @@ export function InquiryForm({
     "idle" | "pending" | "error" | "unavailable" | "sent"
   >("idle");
   const [phoneError, setPhoneError] = useState("");
+  const [sentMessage, setSentMessage] = useState("");
+  const [copied, setCopied] = useState(false);
 
   async function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -28,22 +34,26 @@ export function InquiryForm({
     setPhoneError("");
     setStatus("pending");
     try {
+      const detailsText = String(data.get("details") ?? "").trim();
       const response = await fetch("/api/requests", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           phone: normalizedPhone,
           product: product ?? null,
-          details: data.get("details") ?? "",
+          details: detailsText,
         }),
       });
-      setStatus(
-        response.status === 201
-          ? "sent"
-          : response.status === 400 && product
-            ? "unavailable"
-            : "error",
-      );
+      if (response.status === 201) {
+        const summary = product
+          ? `Chào ${brand}, tôi muốn hẹn xem sản phẩm (${product}). SĐT: ${normalizedPhone}`
+          : `Chào ${brand}, tôi cần thanh lý đồ cũ:\n${detailsText}\nSĐT: ${normalizedPhone}`;
+        setSentMessage(summary);
+        setCopied(false);
+        setStatus("sent");
+      } else {
+        setStatus(response.status === 400 && product ? "unavailable" : "error");
+      }
     } catch {
       setStatus("error");
     }
@@ -58,11 +68,28 @@ export function InquiryForm({
   if (status === "sent")
     return (
       <div className="notice" role="status">
-        Đã nhận yêu cầu. Cửa hàng sẽ gọi lại theo số bạn cung cấp.
-        <div className="notice-actions">
+        Đã nhận yêu cầu và chuyển về trang quản trị. Cửa hàng sẽ gọi lại theo số
+        bạn cung cấp.
+        <div className="notice-actions bt-why-actions">
+          <a
+            className="bt-btn-zalo"
+            href={zalo}
+            target="_blank"
+            rel="noreferrer"
+            onClick={() => {
+              void copyTextReliable(sentMessage).then(setCopied);
+            }}
+          >
+            <MessageCircle size={16} aria-hidden="true" />
+            {copied
+              ? "Đã sao chép — Dán vào Zalo"
+              : product
+                ? "Sao chép & Nhắn Zalo"
+                : "Sao chép & Mở Zalo gửi ảnh"}
+          </a>
           <button
             type="button"
-            className="market-secondary"
+            className="bt-btn-outline"
             onClick={() => setStatus("idle")}
           >
             Gửi yêu cầu khác

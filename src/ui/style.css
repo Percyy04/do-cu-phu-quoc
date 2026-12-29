@@ -1,7 +1,7 @@
 :root {
   color-scheme: only light;
   background: #fff;
-  --font-sans: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+  --font-sans: "Mulish", system-ui, -apple-system, sans-serif;
 }
 * {
   box-sizing: border-box;

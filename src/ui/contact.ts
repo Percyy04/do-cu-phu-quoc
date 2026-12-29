@@ -1,4 +1,5 @@
 export const phone = "0982631746";
+export const displayPhone = phone.replace(/(\d{4})(\d{3})(\d{3})/, "$1.$2.$3");
 export const telephone = `tel:${phone}`;
 export const zalo = `https://zalo.me/${phone}`;
 export const map =

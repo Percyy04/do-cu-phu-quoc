@@ -16,6 +16,11 @@ for (const file of [
   "tv.webp",
   "ac.svg",
   "chair.webp",
+  "repair.webp",
+  "tip0.webp",
+  "tip1.webp",
+  "tip2.webp",
+  "tip3.webp",
 ]) {
   const data =
     "data:image/" +

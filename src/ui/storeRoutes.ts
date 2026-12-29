@@ -22,3 +22,13 @@ export function readStoreRoute(preview: boolean) {
   const path = raw.startsWith("/") && !raw.startsWith("//") ? raw : "/";
   return new URL("http://localhost" + path);
 }
+
+export function onRouteClick(
+  onNavigate: (path: string) => void,
+  path: string,
+  event: { metaKey: boolean; ctrlKey: boolean; shiftKey: boolean; preventDefault: () => void },
+) {
+  if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+  event.preventDefault();
+  onNavigate(path);
+}

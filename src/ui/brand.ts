@@ -1,1 +1,1 @@
-export const brand = "Đồ cũ Phú Quốc";
+export const brand = "Thu mua đồ cũ Trần Thảo";
