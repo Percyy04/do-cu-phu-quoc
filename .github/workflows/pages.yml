@@ -31,6 +31,10 @@ jobs:
           mkdir pages
           cp dist/Dien-lanh-Dao-Ngoc.html pages/index.html
           touch pages/.nojekyll
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dien-lanh-demo-html
+          path: dist/Dien-lanh-Dao-Ngoc.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: pages
@@ -41,8 +45,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/configure-pages@v5
-        with:
-          enablement: true
+      # Enable GitHub Actions as the Pages source in repository settings first.
       - id: deployment
         uses: actions/deploy-pages@v4
