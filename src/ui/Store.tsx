@@ -85,7 +85,11 @@ export function Store({ items, brand }: { items: Product[]; brand: string }) {
             <Search />
           </button>
         </form>
-        <button className="saved" onClick={() => showCatalog("", true)}>
+        <button
+          className="saved"
+          aria-label={"Đã lưu (" + saved.length + ")"}
+          onClick={() => showCatalog("", true)}
+        >
           <Heart />
           <span>Đã lưu</span> ({saved.length})
         </button>

@@ -79,14 +79,23 @@ export function Editor({
     }
   }
   return (
-    <dialog className="editor" ref={ref} onClose={close}>
-      <button className="close" aria-label="Đóng" onClick={close}>
+    <dialog
+      className="editor"
+      aria-labelledby="editor-title"
+      ref={ref}
+      onClose={close}
+    >
+      <button
+        className="close"
+        aria-label="Đóng"
+        onClick={() => ref.current?.close()}
+      >
         <X />
       </button>
       <form onSubmit={save}>
         {edit.kind === "category" ? (
           <>
-            <h2>{edit.name ? "Đổi tên" : "Thêm"} danh mục</h2>
+            <h2 id="editor-title">{edit.name ? "Đổi tên" : "Thêm"} danh mục</h2>
             <label>
               Tên danh mục
               <input
@@ -99,7 +108,7 @@ export function Editor({
           </>
         ) : lead ? (
           <>
-            <h2>Yêu cầu #{lead.id}</h2>
+            <h2 id="editor-title">Yêu cầu #{lead.id}</h2>
             <p>{lead.title || lead.product || "Thu mua tận nơi"}</p>
             <p>{lead.details}</p>
             <a href={"tel:" + lead.phone}>{lead.phone}</a>
@@ -123,7 +132,7 @@ export function Editor({
           </>
         ) : (
           <>
-            <h2>{item ? "Sửa" : "Thêm"} sản phẩm</h2>
+            <h2 id="editor-title">{item ? "Sửa" : "Thêm"} sản phẩm</h2>
             <label>
               Tên sản phẩm
               <input
@@ -202,6 +211,8 @@ export function Editor({
                     <button
                       type="button"
                       title="Đặt làm ảnh bìa"
+                      aria-pressed={i === 0}
+                      aria-label={"Đặt ảnh " + (i + 1) + " làm ảnh bìa"}
                       onClick={() =>
                         setImages([url, ...images.filter((x) => x !== url)])
                       }
@@ -211,6 +222,7 @@ export function Editor({
                     <button
                       type="button"
                       title="Gỡ ảnh"
+                      aria-label={"Gỡ ảnh " + (i + 1)}
                       onClick={() => setImages(images.filter((x) => x !== url))}
                     >
                       <Trash2 />

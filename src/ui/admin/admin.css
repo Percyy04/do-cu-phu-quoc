@@ -433,3 +433,12 @@
     max-width: 65vw;
   }
 }
+.photos button,
+.admin td div button {
+  width: 44px;
+  height: 44px;
+  justify-content: center;
+}
+.editor h2 {
+  padding-right: 30px;
+}

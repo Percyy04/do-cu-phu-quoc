@@ -59,14 +59,15 @@ export function InquiryDialog({
             <>
               <img src={item.images[photo]} alt={item.name} />
               {item.images.length > 1 && (
-                <div style={{ display: "flex", gap: 6 }}>
+                <div className="thumbnails">
                   {item.images.map((url, i) => (
-                    <button type="button" key={url} onClick={() => setPhoto(i)}>
-                      <img
-                        style={{ height: 44, width: 44, margin: 0 }}
-                        alt={"Ảnh " + (i + 1)}
-                        src={url}
-                      />
+                    <button
+                      type="button"
+                      key={url}
+                      aria-pressed={photo === i}
+                      onClick={() => setPhoto(i)}
+                    >
+                      <img alt={"Ảnh " + (i + 1)} src={url} />
                     </button>
                   ))}
                 </div>
