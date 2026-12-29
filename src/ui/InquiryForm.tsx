@@ -10,17 +10,29 @@ export function InquiryForm({
   const [status, setStatus] = useState<
     "idle" | "pending" | "error" | "unavailable" | "sent"
   >("idle");
+  const [phoneError, setPhoneError] = useState("");
 
   async function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
+    const normalizedPhone = String(data.get("phone") ?? "").replace(
+      /[\s.-]/g,
+      "",
+    );
+    if (!/^0[35789][0-9]{8}$/.test(normalizedPhone)) {
+      setPhoneError(
+        "Nhập số di động 10 chữ số (bắt đầu bằng 03, 05, 07, 08 hoặc 09).",
+      );
+      return;
+    }
+    setPhoneError("");
     setStatus("pending");
     try {
       const response = await fetch("/api/requests", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          phone: String(data.get("phone")).replace(/\s/g, ""),
+          phone: normalizedPhone,
           product: product ?? null,
           details: data.get("details") ?? "",
         }),
@@ -45,9 +57,18 @@ export function InquiryForm({
     );
   if (status === "sent")
     return (
-      <p className="notice" role="status">
+      <div className="notice" role="status">
         Đã nhận yêu cầu. Cửa hàng sẽ gọi lại theo số bạn cung cấp.
-      </p>
+        <div className="notice-actions">
+          <button
+            type="button"
+            className="market-secondary"
+            onClick={() => setStatus("idle")}
+          >
+            Gửi yêu cầu khác
+          </button>
+        </div>
+      </div>
     );
 
   return (
@@ -68,13 +89,18 @@ export function InquiryForm({
         Số điện thoại
         <input
           type="tel"
+          inputMode="tel"
           name="phone"
           autoComplete="tel-national"
           required
-          pattern="0[35789][0-9]{8}"
-          placeholder="Nhập số di động 10 chữ số"
+          aria-invalid={phoneError ? "true" : undefined}
+          onChange={() => {
+            if (phoneError) setPhoneError("");
+          }}
+          placeholder="Ví dụ: 0982 631 746"
         />
       </label>
+      {phoneError && <p role="alert">{phoneError}</p>}
       <small>Cửa hàng dùng thông tin này để liên hệ về yêu cầu của bạn.</small>
       {status === "error" && (
         <p role="alert">

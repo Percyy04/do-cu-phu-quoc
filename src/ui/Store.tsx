@@ -8,6 +8,8 @@ import {
   MapPin,
   MessageCircle,
   Phone,
+  ShieldCheck,
+  Tag,
 } from "lucide-react";
 import { browseCatalog, type Product } from "../domain/catalog.ts";
 import { InquiryForm } from "./InquiryForm.tsx";
@@ -62,6 +64,60 @@ const sellingSteps = [
     "Hai bên chốt giá, thời gian và cách giao nhận.",
   ],
 ] as const;
+
+const faqs = [
+  [
+    "Tôi có thể đến xem đồ trực tiếp tại Phú Quốc không?",
+    `Có. Bạn nên gọi hoặc nhắn Zalo ${phone} để xác nhận món còn hàng trước khi ghé ${address}.`,
+  ],
+  [
+    "Giá và tình trạng đồ cũ trên web có minh bạch không?",
+    "Mỗi món đều ghi rõ giá bán, phần trăm độ mới, trạng thái còn hàng hay giữ chỗ và khu vực để bạn tham khảo trước khi hẹn xem.",
+  ],
+  [
+    "Muốn thanh lý đồ cũ tại Phú Quốc thì gửi thông tin thế nào?",
+    "Bạn chỉ cần chụp ảnh món đồ, nêu tình trạng sử dụng và khu vực rồi gửi qua mục Thu mua hoặc nhắn Zalo. Cửa hàng sẽ liên hệ hẹn xem và định giá.",
+  ],
+  [
+    "Cửa hàng có hỗ trợ giao nhận hay tháo lắp không?",
+    "Thời gian, cách vận chuyển và tháo lắp sẽ được hai bên thống nhất rõ ràng trước khi chốt mua hoặc bàn giao.",
+  ],
+] as const;
+
+function TrustStrip() {
+  return (
+    <ul className="market-trust" aria-label="Cam kết cửa hàng">
+      <li>
+        <MapPin size={18} aria-hidden="true" />
+        Xem hàng trực tiếp tại Phú Quốc
+      </li>
+      <li>
+        <Tag size={18} aria-hidden="true" />
+        Giá bán &amp; độ mới ghi rõ từng món
+      </li>
+      <li>
+        <ShieldCheck size={18} aria-hidden="true" />
+        Xác nhận còn hàng nhanh qua gọi &amp; Zalo
+      </li>
+    </ul>
+  );
+}
+
+function FaqSection() {
+  return (
+    <section className="market-section" aria-labelledby="market-faq-title">
+      <h2 id="market-faq-title">Câu hỏi thường gặp</h2>
+      <div className="market-faq">
+        {faqs.map(([question, answer]) => (
+          <details key={question}>
+            <summary>{question}</summary>
+            <p>{answer}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  );
+}
 
 function ProcessSteps({
   steps,
@@ -219,7 +275,13 @@ function ProductGrid({
             >
               {item.status}
             </span>
-            <img loading="lazy" src={item.images[0]} alt="" />
+            <img
+              loading="lazy"
+              src={item.images[0]}
+              alt=""
+              width={400}
+              height={300}
+            />
           </div>
           <div className="market-card-copy">
             <small>
@@ -272,17 +334,31 @@ function ProductDetails({
         )}
       </div>
       <div className="market-detail-copy">
-        <p className="market-location">
-          <MapPin size={16} />
-          {item.location} · {item.category}
-        </p>
         <h1>{item.name}</h1>
-        <p className="market-stock" data-available={item.status === "Còn hàng"}>
-          {item.status}
-        </p>
-        <strong>{money(item.price)}</strong>
-        <p>Độ mới: {item.condition}</p>
-        <p>{item.description}</p>
+        <div className="market-detail-price">
+          <strong>{money(item.price)}</strong>
+          <span
+            className="market-stock"
+            data-available={item.status === "Còn hàng"}
+          >
+            {item.status}
+          </span>
+        </div>
+        <dl className="market-specs">
+          <div>
+            <dt>Danh mục</dt>
+            <dd>{item.category}</dd>
+          </div>
+          <div>
+            <dt>Độ mới</dt>
+            <dd>{item.condition}</dd>
+          </div>
+          <div>
+            <dt>Khu vực</dt>
+            <dd>{item.location}</dd>
+          </div>
+        </dl>
+        <p className="market-detail-desc">{item.description}</p>
         <ContactActions />
         <button
           className="market-secondary market-save"
@@ -356,16 +432,27 @@ export function Store({
       ? "/bai-viet"
       : pathname;
   const href = (path: string) => (preview ? "#" + path : path);
+  function navigate(path: string, keepScroll = false) {
+    if (preview) {
+      location.hash = "#" + path;
+      return;
+    }
+    history.pushState(null, "", path);
+    setRoute(readStoreRoute(false));
+    if (!keepScroll) window.scrollTo(0, 0);
+  }
 
   useEffect(() => {
-    if (!preview) return;
     function change() {
-      setRoute(readStoreRoute(true));
-      window.scrollTo(0, 0);
-      main.current?.focus({ preventScroll: true });
+      setRoute(readStoreRoute(!!preview));
+      if (preview) {
+        window.scrollTo(0, 0);
+        main.current?.focus({ preventScroll: true });
+      }
     }
-    window.addEventListener("hashchange", change);
-    return () => window.removeEventListener("hashchange", change);
+    const eventName = preview ? "hashchange" : "popstate";
+    window.addEventListener(eventName, change);
+    return () => window.removeEventListener(eventName, change);
   }, [preview]);
 
   useEffect(() => {
@@ -375,11 +462,87 @@ export function Store({
         ? item.name
         : (navigation.find(([path]) => path === selected)?.[1] ??
           "Không tìm thấy");
-    document.title =
+    const pageTitle =
       selected === "/"
         ? `Mua bán đồ cũ tại Phú Quốc | ${brand}`
         : `${label} | ${brand}`;
-  }, [article, brand, item, selected]);
+    const pageDesc = article
+      ? article.summary
+      : item
+        ? `${item.name} (${item.category}, độ mới ${item.condition}) giá ${money(item.price)} tại ${item.location}. ${item.description}`
+        : selected === "/san-pham"
+          ? `Danh mục đồ nội thất, điện lạnh, gia dụng cũ đang bán tại Phú Quốc. Xem giá công khai và tình trạng từng món.`
+          : selected === "/thu-mua"
+            ? `Gửi thông tin và ảnh đồ cũ cần thanh lý tại Phú Quốc để cửa hàng liên hệ hẹn xem và định giá.`
+            : `Xem đồ nội thất, gia dụng và điện máy đã qua sử dụng tại Phú Quốc. Gửi yêu cầu thu mua để cửa hàng liên hệ định giá.`;
+
+    document.title = pageTitle;
+    const setMeta = (selector: string, content: string) => {
+      document.querySelector(selector)?.setAttribute("content", content);
+    };
+    setMeta('meta[name="description"]', pageDesc);
+    setMeta('meta[property="og:title"]', pageTitle);
+    setMeta('meta[property="og:description"]', pageDesc);
+
+    const scriptId = "store-ld-json";
+    let script = document.getElementById(scriptId) as HTMLScriptElement | null;
+    let schema: Record<string, unknown> | null = null;
+
+    if (item) {
+      const availability =
+        item.status === "Còn hàng"
+          ? "https://schema.org/InStock"
+          : item.status === "Giữ chỗ"
+            ? "https://schema.org/LimitedAvailability"
+            : "https://schema.org/SoldOut";
+      schema = {
+        "@context": "https://schema.org",
+        "@type": "Product",
+        name: item.name,
+        category: item.category,
+        description: item.description,
+        image: item.images,
+        itemCondition: "https://schema.org/UsedCondition",
+        offers: {
+          "@type": "Offer",
+          priceCurrency: "VND",
+          price: item.price,
+          availability,
+        },
+      };
+    } else if (article) {
+      schema = {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        headline: article.title,
+        description: article.summary,
+        inLanguage: "vi",
+        author: { "@type": "Organization", name: brand },
+      };
+    } else if (pathname === "/" || pathname === "/quy-trinh") {
+      schema = {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map(([q, a]) => ({
+          "@type": "Question",
+          name: q,
+          acceptedAnswer: { "@type": "Answer", text: a },
+        })),
+      };
+    }
+
+    if (schema) {
+      if (!script) {
+        script = document.createElement("script");
+        script.id = scriptId;
+        script.type = "application/ld+json";
+        document.head.appendChild(script);
+      }
+      script.textContent = JSON.stringify(schema);
+    } else if (script) {
+      script.remove();
+    }
+  }, [article, brand, item, pathname, selected]);
 
   const unavailable =
     status !== "ready" && (pathname === "/san-pham" || !!productRoute);
@@ -420,10 +583,11 @@ export function Store({
         brand={brand}
         categories={categories}
         href={href}
+        onNavigate={(path) => navigate(path)}
         query={query}
         selected={selected}
       />
-      <main className="wrap market-main" ref={main} tabIndex={-1}>
+      <main id="noi-dung" className="wrap market-main" ref={main} tabIndex={-1}>
         {preview && (
           <p className="market-demo-note">
             Bản demo dùng ảnh và thông tin sản phẩm mẫu.
@@ -452,6 +616,7 @@ export function Store({
               <h1>Quy trình mua bán đồ cũ</h1>
             </div>
             <TradeSteps href={href} />
+            <FaqSection />
           </>
         ) : pathname === "/bai-viet" ? (
           <>
@@ -463,9 +628,13 @@ export function Store({
           </>
         ) : article ? (
           <>
-            <a className="market-back" href={href("/bai-viet")}>
-              <ArrowLeft size={18} /> Tất cả bài viết
-            </a>
+            <nav className="market-breadcrumb" aria-label="Đường dẫn">
+              <a href={href("/")}>Trang chủ</a>
+              <span aria-hidden="true">/</span>
+              <a href={href("/bai-viet")}>Bài viết hữu ích</a>
+              <span aria-hidden="true">/</span>
+              <span>{article.category}</span>
+            </nav>
             <article className="market-panel market-reading">
               <small>{article.category}</small>
               <h1>{article.title}</h1>
@@ -484,6 +653,7 @@ export function Store({
         ) : pathname === "/" ? (
           <>
             <Slider href={href} />
+            <TrustStrip />
             <section className="market-section">
               <h2>Mua theo danh mục</h2>
               <div className="market-chips">
@@ -528,6 +698,7 @@ export function Store({
               </div>
               <ArticleGrid href={href} />
             </section>
+            <FaqSection />
           </>
         ) : unavailable ? (
           <section className="market-panel" role="status">
@@ -553,24 +724,53 @@ export function Store({
               </p>
             </div>
             <div className="market-chips" aria-label="Lọc danh mục">
-              {["", ...categories].map((name) => (
-                <a
-                  key={name}
-                  href={href("/san-pham" + filterPath({ category: name }))}
-                  aria-current={name === category ? "true" : undefined}
-                >
-                  {name || "Tất cả"}
-                </a>
-              ))}
+              {["", ...categories].map((name) => {
+                const target = "/san-pham" + filterPath({ category: name });
+                return (
+                  <a
+                    key={name}
+                    href={href(target)}
+                    aria-current={name === category ? "true" : undefined}
+                    onClick={(event) => {
+                      if (event.metaKey || event.ctrlKey || event.shiftKey)
+                        return;
+                      event.preventDefault();
+                      navigate(target, true);
+                    }}
+                  >
+                    {name || "Tất cả"}
+                  </a>
+                );
+              })}
               <a
                 href={href(
                   "/san-pham" + filterPath({ saved: onlySaved ? "" : "1" }),
                 )}
                 aria-current={onlySaved ? "true" : undefined}
+                onClick={(event) => {
+                  if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+                  event.preventDefault();
+                  navigate(
+                    "/san-pham" + filterPath({ saved: onlySaved ? "" : "1" }),
+                    true,
+                  );
+                }}
               >
-                Đồ đã lưu
+                {saved.length ? `Đồ đã lưu (${saved.length})` : "Đồ đã lưu"}
               </a>
-              {activeFilters && <a href={href("/san-pham")}>Xóa bộ lọc</a>}
+              {activeFilters && (
+                <a
+                  href={href("/san-pham")}
+                  onClick={(event) => {
+                    if (event.metaKey || event.ctrlKey || event.shiftKey)
+                      return;
+                    event.preventDefault();
+                    navigate("/san-pham", true);
+                  }}
+                >
+                  Xóa bộ lọc
+                </a>
+              )}
             </div>
             <div className="market-filter-bar">
               <label>
@@ -578,13 +778,12 @@ export function Store({
                   type="checkbox"
                   checked={inStock}
                   onChange={(event) =>
-                    location.assign(
-                      href(
-                        "/san-pham" +
-                          filterPath({
-                            stock: event.target.checked ? "1" : "",
-                          }),
-                      ),
+                    navigate(
+                      "/san-pham" +
+                        filterPath({
+                          stock: event.target.checked ? "1" : "",
+                        }),
+                      true,
                     )
                   }
                 />
@@ -595,10 +794,9 @@ export function Store({
                 <select
                   value={sort}
                   onChange={(event) =>
-                    location.assign(
-                      href(
-                        "/san-pham" + filterPath({ sort: event.target.value }),
-                      ),
+                    navigate(
+                      "/san-pham" + filterPath({ sort: event.target.value }),
+                      true,
                     )
                   }
                 >
@@ -619,6 +817,13 @@ export function Store({
           </>
         ) : item ? (
           <>
+            <nav className="market-breadcrumb" aria-label="Đường dẫn">
+              <a href={href("/")}>Trang chủ</a>
+              <span aria-hidden="true">/</span>
+              <a href={href("/san-pham" + filterPath())}>Sản phẩm</a>
+              <span aria-hidden="true">/</span>
+              <a href={href(catalogPath("", item.category))}>{item.category}</a>
+            </nav>
             <a className="market-back" href={href("/san-pham" + filterPath())}>
               <ArrowLeft size={18} /> Quay lại danh mục
             </a>
@@ -693,17 +898,28 @@ export function Store({
       </main>
       <footer className="market-footer">
         <div className="wrap">
-          <strong>{brand}</strong>
-          <a href={telephone}>
-            <Phone size={17} />
-            {phone}
-          </a>
-          <a href={zalo}>Zalo</a>
-          <a href={map}>
-            <MapPin size={17} />
-            {address}
-          </a>
-          {preview && <small>Bản demo với dữ liệu mẫu</small>}
+          <div className="market-footer-brand">
+            <strong>{brand}</strong>
+            <small>
+              {preview
+                ? "Bản demo với dữ liệu mẫu"
+                : "Mua bán nội thất, gia dụng và điện máy cũ tại Phú Quốc"}
+            </small>
+          </div>
+          <div className="market-footer-links">
+            <a href={telephone}>
+              <Phone size={17} />
+              {phone}
+            </a>
+            <a href={zalo}>
+              <MessageCircle size={17} />
+              Zalo
+            </a>
+            <a href={map}>
+              <MapPin size={17} />
+              {address}
+            </a>
+          </div>
         </div>
       </footer>
       <aside className="market-mobile-actions" aria-label="Liên hệ nhanh">

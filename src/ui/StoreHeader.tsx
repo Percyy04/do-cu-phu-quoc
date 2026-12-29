@@ -6,6 +6,7 @@ import {
   Phone,
   RefreshCw,
   Search,
+  X,
 } from "lucide-react";
 import { address, map, phone, telephone } from "./contact.ts";
 import { catalogPath, navigation } from "./storeRoutes.ts";
@@ -14,12 +15,14 @@ export function StoreHeader({
   brand,
   categories,
   href,
+  onNavigate,
   query,
   selected,
 }: {
   brand: string;
   categories: string[];
   href: (path: string) => string;
+  onNavigate?: (path: string) => void;
   query: string;
   selected: string;
 }) {
@@ -49,6 +52,9 @@ export function StoreHeader({
 
   return (
     <>
+      <a className="skip-link" href="#noi-dung">
+        Chuyển đến nội dung chính
+      </a>
       <div className="market-top">
         <div className="wrap">
           <a href={map}>
@@ -61,36 +67,40 @@ export function StoreHeader({
           </a>
         </div>
       </div>
-      <header className="wrap market-header">
-        <a className="brand" href={href("/")}>
-          <RefreshCw strokeWidth={3} />
-          {brand}
-        </a>
-        <form
-          className="search"
-          role="search"
-          onSubmit={(event) => {
-            event.preventDefault();
-            const value = String(new FormData(event.currentTarget).get("q"));
-            location.assign(href(catalogPath(value)));
-          }}
-        >
-          <input
-            key={query}
-            defaultValue={query}
-            name="q"
-            aria-label="Tìm đồ cũ"
-            type="search"
-            placeholder="Tìm tủ lạnh, bàn ghế…"
-          />
-          <button aria-label="Tìm kiếm">
-            <Search size={20} />
-          </button>
-        </form>
-        <a className="primary" href={href("/thu-mua")}>
-          Bán đồ cũ
-        </a>
-      </header>
+      <div className="market-header-bar">
+        <header className="wrap market-header">
+          <a className="brand" href={href("/")}>
+            <RefreshCw strokeWidth={3} />
+            {brand}
+          </a>
+          <form
+            className="search"
+            role="search"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const value = String(new FormData(event.currentTarget).get("q"));
+              const next = catalogPath(value);
+              if (onNavigate) onNavigate(next);
+              else location.assign(href(next));
+            }}
+          >
+            <input
+              key={query}
+              defaultValue={query}
+              name="q"
+              aria-label="Tìm đồ cũ"
+              type="search"
+              placeholder="Tìm tủ lạnh, bàn ghế…"
+            />
+            <button aria-label="Tìm kiếm">
+              <Search size={20} />
+            </button>
+          </form>
+          <a className="primary" href={href("/thu-mua")}>
+            Bán đồ cũ
+          </a>
+        </header>
+      </div>
       <nav
         className="market-nav"
         aria-label="Điều hướng chính"
@@ -115,12 +125,14 @@ export function StoreHeader({
             ref={menu}
             aria-expanded={menuOpen}
             aria-controls="market-links"
+            aria-label={menuOpen ? "Đóng menu" : "Mở menu"}
             onClick={() => {
               if (menuOpen) closeMenus();
               else setMenuOpen(true);
             }}
           >
-            <Menu size={20} /> Menu
+            {menuOpen ? <X size={20} /> : <Menu size={20} />}{" "}
+            {menuOpen ? "Đóng" : "Menu"}
           </button>
           <div id="market-links" className="market-links" data-open={menuOpen}>
             {navigation.map(([path, label]) =>
