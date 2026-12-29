@@ -1,4 +1,6 @@
 export interface Product {
+  images: string[];
+  status: (typeof stock)[number];
   id: string;
   name: string;
   category: string;
@@ -29,3 +31,26 @@ export function search(
     );
   });
 }
+export const stock = ["Còn hàng", "Giữ chỗ", "Đã bán", "Ẩn"] as const;
+export const workflow = [
+  "Mới",
+  "Đang xử lý",
+  "Đã hẹn",
+  "Hoàn tất",
+  "Đã hủy",
+] as const;
+export type Lead = {
+  id: number;
+  phone: string;
+  details: string;
+  created: string;
+  product: string | null;
+  title: string | null;
+  status: (typeof workflow)[number];
+  note: string;
+};
+export type Dashboard = {
+  products: Product[];
+  categories: string[];
+  requests: Lead[];
+};

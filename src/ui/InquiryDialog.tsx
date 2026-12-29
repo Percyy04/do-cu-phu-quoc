@@ -11,6 +11,7 @@ export function InquiryDialog({
   item: Product | null;
   close: () => void;
 }) {
+  const [photo, setPhoto] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
   const [status, setStatus] = useState<"idle" | "pending" | "error" | "sent">(
     "idle",
@@ -56,7 +57,20 @@ export function InquiryDialog({
         <form onSubmit={send}>
           {item ? (
             <>
-              <img src={"/" + item.id + ".webp"} alt={item.name} />
+              <img src={item.images[photo]} alt={item.name} />
+              {item.images.length > 1 && (
+                <div style={{ display: "flex", gap: 6 }}>
+                  {item.images.map((url, i) => (
+                    <button type="button" key={url} onClick={() => setPhoto(i)}>
+                      <img
+                        style={{ height: 44, width: 44, margin: 0 }}
+                        alt={"Ảnh " + (i + 1)}
+                        src={url}
+                      />
+                    </button>
+                  ))}
+                </div>
+              )}
               <h2>{item.name}</h2>
               <strong>{money(item.price)}</strong>
               <p>
@@ -82,33 +96,39 @@ export function InquiryDialog({
               </label>
             </>
           )}
-          <label>
-            Số điện thoại
-            <input
-              type="tel"
-              name="phone"
-              required
-              pattern="0[35789][0-9]{8}"
-              placeholder="09xxxxxxxx"
-              title="Nhập 10 số di động Việt Nam"
-            />
-          </label>
-          <small>
-            Gửi yêu cầu đồng nghĩa với việc bạn đồng ý để cửa hàng lưu thông tin
-            và gọi lại về yêu cầu này.
-          </small>
-          {status === "error" && (
-            <p role="alert">
-              Chưa gửi được. Kiểm tra thông tin và thử lại sau.
-            </p>
+          {item && item.status !== "Còn hàng" ? (
+            <strong>{item.status}</strong>
+          ) : (
+            <>
+              <label>
+                Số điện thoại
+                <input
+                  type="tel"
+                  name="phone"
+                  required
+                  pattern="0[35789][0-9]{8}"
+                  placeholder="09xxxxxxxx"
+                  title="Nhập 10 số di động Việt Nam"
+                />
+              </label>
+              <small>
+                Gửi yêu cầu đồng nghĩa với việc bạn đồng ý để cửa hàng lưu thông
+                tin và gọi lại về yêu cầu này.
+              </small>
+              {status === "error" && (
+                <p role="alert">
+                  Chưa gửi được. Kiểm tra thông tin và thử lại sau.
+                </p>
+              )}
+              <button disabled={status === "pending"} className="primary">
+                {status === "pending"
+                  ? "Đang gửi…"
+                  : item
+                    ? "Nhờ tư vấn mua hàng"
+                    : "Yêu cầu báo giá"}
+              </button>
+            </>
           )}
-          <button disabled={status === "pending"} className="primary">
-            {status === "pending"
-              ? "Đang gửi…"
-              : item
-                ? "Nhờ tư vấn mua hàng"
-                : "Yêu cầu báo giá"}
-          </button>
         </form>
       )}
     </dialog>

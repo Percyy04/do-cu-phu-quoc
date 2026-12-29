@@ -1,0 +1,244 @@
+import { useState, useRef, useEffect, type FormEvent } from "react";
+import { X, Upload, Star, Trash2 } from "lucide-react";
+import {
+  stock,
+  workflow,
+  type Product,
+  type Lead,
+} from "../../domain/catalog.ts";
+import { call } from "./client.ts";
+export type Edit =
+  | { kind: "product"; item?: Product }
+  | { kind: "category"; name?: string }
+  | { kind: "lead"; lead: Lead };
+
+export function Editor({
+  edit,
+  categories,
+  close,
+  saved,
+}: {
+  edit: Edit;
+  categories: string[];
+  close: () => void;
+  saved: () => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const item = edit.kind === "product" ? edit.item : undefined;
+  const lead = edit.kind === "lead" ? edit.lead : undefined;
+  const [images, setImages] = useState(item?.images ?? []);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    ref.current?.showModal();
+  }, []);
+  async function upload(files: File[]) {
+    setBusy(true);
+    setError("");
+    try {
+      if (images.length + files.length > 6) throw Error("Tối đa 6 ảnh.");
+      for (const file of files) {
+        if (file.size > 5 * 1024 * 1024) throw Error("Mỗi ảnh tối đa 5 MB.");
+        const { url } = await call<{ url: string }>("/images", "POST", file);
+        setImages((old) => [...old, url]);
+      }
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = Object.fromEntries(new FormData(event.currentTarget));
+    setBusy(true);
+    try {
+      if (edit.kind === "category")
+        await call("/categories", "POST", {
+          previous: edit.name ?? "",
+          next: data.name,
+        });
+      else if (lead) await call("/requests/" + lead.id, "PUT", data);
+      else {
+        if (!images.length) throw Error("Cần ít nhất một ảnh.");
+        await call(
+          item ? "/products/" + item.id : "/products",
+          item ? "PUT" : "POST",
+          {
+            ...data,
+            images,
+            price: Number(data.price),
+            condition: data.condition + "%",
+          },
+        );
+      }
+      saved();
+    } catch (e) {
+      setError((e as Error).message);
+      setBusy(false);
+    }
+  }
+  return (
+    <dialog className="editor" ref={ref} onClose={close}>
+      <button className="close" aria-label="Đóng" onClick={close}>
+        <X />
+      </button>
+      <form onSubmit={save}>
+        {edit.kind === "category" ? (
+          <>
+            <h2>{edit.name ? "Đổi tên" : "Thêm"} danh mục</h2>
+            <label>
+              Tên danh mục
+              <input
+                name="name"
+                required
+                maxLength={70}
+                defaultValue={edit.name}
+              />
+            </label>
+          </>
+        ) : lead ? (
+          <>
+            <h2>Yêu cầu #{lead.id}</h2>
+            <p>{lead.title || lead.product || "Thu mua tận nơi"}</p>
+            <p>{lead.details}</p>
+            <a href={"tel:" + lead.phone}>{lead.phone}</a>
+            <label>
+              Tiến độ
+              <select name="status" defaultValue={lead.status}>
+                {workflow.map((s) => (
+                  <option key={s}>{s}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Ghi chú nội bộ
+              <textarea
+                name="note"
+                maxLength={1500}
+                rows={5}
+                defaultValue={lead.note}
+              />
+            </label>
+          </>
+        ) : (
+          <>
+            <h2>{item ? "Sửa" : "Thêm"} sản phẩm</h2>
+            <label>
+              Tên sản phẩm
+              <input
+                name="name"
+                required
+                maxLength={70}
+                defaultValue={item?.name}
+              />
+            </label>
+            <div className="pair">
+              <label>
+                Danh mục
+                <select required name="category" defaultValue={item?.category}>
+                  {categories.map((c) => (
+                    <option key={c}>{c}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Trạng thái
+                <select name="status" defaultValue={item?.status}>
+                  {stock.map((s) => (
+                    <option key={s}>{s}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Giá bán (₫)
+                <input
+                  name="price"
+                  type="number"
+                  required
+                  min={0}
+                  max={1e12}
+                  defaultValue={item?.price}
+                />
+              </label>
+              <label>
+                Độ mới (%)
+                <input
+                  name="condition"
+                  type="number"
+                  required
+                  min={0}
+                  max={100}
+                  defaultValue={item?.condition.slice(0, -1) ?? 90}
+                />
+              </label>
+            </div>
+            <label>
+              Khu vực
+              <input
+                name="location"
+                required
+                maxLength={70}
+                defaultValue={item?.location ?? "Phú Quốc"}
+              />
+            </label>
+            <label>
+              Mô tả
+              <textarea
+                name="description"
+                maxLength={2000}
+                defaultValue={item?.description}
+              />
+            </label>
+            <b>Hình ảnh ({images.length}/6)</b>
+            <small>
+              Ảnh đầu là ảnh bìa. JPG, PNG hoặc WebP, tối đa 5 MB mỗi ảnh.
+            </small>
+            <div className="photos">
+              {images.map((url, i) => (
+                <div key={url}>
+                  <img src={url} alt={"Ảnh " + (i + 1)} />
+                  <div>
+                    <button
+                      type="button"
+                      title="Đặt làm ảnh bìa"
+                      onClick={() =>
+                        setImages([url, ...images.filter((x) => x !== url)])
+                      }
+                    >
+                      <Star fill={i ? "none" : "orange"} />
+                    </button>
+                    <button
+                      type="button"
+                      title="Gỡ ảnh"
+                      onClick={() => setImages(images.filter((x) => x !== url))}
+                    >
+                      <Trash2 />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <label className="upload">
+              <Upload /> Thêm ảnh
+              <input
+                type="file"
+                multiple
+                disabled={busy}
+                accept="image/jpeg,image/png,image/webp"
+                onChange={(e) => {
+                  upload(Array.from(e.target.files ?? []));
+                  e.target.value = "";
+                }}
+              />
+            </label>
+          </>
+        )}
+        {error && <p role="alert">{error}</p>}
+        <button disabled={busy} className="primary">
+          {busy ? "Đang xử lý…" : "Lưu thay đổi"}
+        </button>
+      </form>
+    </dialog>
+  );
+}

@@ -2,6 +2,8 @@ import type { Product } from "../domain/catalog.ts";
 export const products: Product[] = [
   {
     id: "fridge",
+    images: ["/fridge.webp"],
+    status: "Còn hàng",
     name: "Tủ lạnh Panasonic 188 lít",
     category: "Điện lạnh",
     price: 2350000,
@@ -11,6 +13,8 @@ export const products: Product[] = [
   },
   {
     id: "washer",
+    images: ["/washer.webp"],
+    status: "Còn hàng",
     name: "Máy giặt LG Inverter 9 kg",
     category: "Gia dụng",
     price: 3200000,
@@ -20,6 +24,8 @@ export const products: Product[] = [
   },
   {
     id: "chair",
+    images: ["/chair.webp"],
+    status: "Còn hàng",
     name: "Ghế sofa đơn bọc vải",
     category: "Nội thất",
     price: 850000,
@@ -29,6 +35,8 @@ export const products: Product[] = [
   },
   {
     id: "tv",
+    images: ["/tv.webp"],
+    status: "Còn hàng",
     name: "Smart TV Samsung 43 inch",
     category: "Điện tử",
     price: 2900000,

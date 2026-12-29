@@ -8,16 +8,35 @@ Dùng Node.js 24 và npm. Chạy `npm ci`, sau đó `npm run dev`. Kiểm tra b�
 
 API POST /api/requests ghi vào SQLite. Đặt DB_PATH trên ổ bền vững ngoài thư mục web. Mặc định là requests.db. Chạy `npm run inbox` tại máy chủ để đọc 50 yêu cầu gần nhất. Chỉ cấp quyền đọc cho người phụ trách. Không đưa dữ liệu khách vào Git hay log chia sẻ.
 
+## Quản trị tại /admin
+
+Đặt ADMIN_PASSWORD trong môi trường của tiến trình máy chủ, tối thiểu 12 ký tự. Dùng mật khẩu ngẫu nhiên riêng. Không đưa vào mã nguồn hoặc biến VITE_*. Trong Bash có thể chạy như sau để tránh lưu mật khẩu trong lịch sử lệnh.
+
+```bash
+read -rs -p "Mật khẩu quản trị: " ADMIN_PASSWORD
+export ADMIN_PASSWORD
+npm run dev
+```
+
+Truy cập /admin trên cùng địa chỉ cửa hàng. Không có mật khẩu mặc định. Nếu thiếu cấu hình, API từ chối đăng nhập. Một tài khoản quản trị dùng phiên cookie HttpOnly, SameSite Strict trong 8 giờ. Khi triển khai, đặt NODE_ENV=production để bật Secure và chạy sau HTTPS. Phiên nằm trong RAM, chỉ hỗ trợ một tiến trình. Khởi động lại để hủy mọi phiên sau khi đổi mật khẩu. Không dùng Vite dev làm máy chủ công khai.
+
+- Sản phẩm cho phép 1–6 ảnh, tối đa 5 MB và 25 megapixel mỗi ảnh. Chọn ngôi sao để đưa ảnh lên đầu. Ảnh được chuyển thành WebP trong SQLite. URL ảnh có thể truy cập công khai, kể cả khi sản phẩm ẩn. Chỉ tải ảnh được phép công bố. Ảnh rời quá 24 giờ được dọn lúc khởi động hoặc tải ảnh khác.
+- Còn hàng nhận yêu cầu mua. Giữ chỗ và Đã bán vẫn hiện trên web nhưng khóa tư vấn mua. Ẩn gỡ khỏi danh sách công khai. Xóa sản phẩm giữ tên trong lịch sử yêu cầu.
+- Đổi tên danh mục cập nhật các mặt hàng trong cùng giao dịch. Chỉ xóa được danh mục trống.
+- Yêu cầu phân biệt thu mua và tư vấn mua. Tìm theo số điện thoại hoặc nội dung, bấm Chi tiết để đổi tiến độ và ghi chú nội bộ. Bấm Làm mới để xem yêu cầu vừa đến.
+
+Sao lưu DB_PATH khi dừng máy chủ trước lần nâng cấp đầu. Ứng dụng tự thêm bảng và giữ yêu cầu cũ. Không tải dữ liệu khách vào môi trường phát triển. Dung lượng bản sao lưu bao gồm cả ảnh.
+
 ## Tổ chức mã
 
 - domain chứa Product và tìm kiếm tiếng Việt.
 - application kiểm tra dữ liệu trước khi ghi qua giao diện Inbox. Không phụ thuộc React, Express hay SQLite.
-- infrastructure cung cấp danh mục mẫu và API với SQLite. Thay dữ liệu trong catalog.ts, đặt ảnh WebP theo id trong public.
+- infrastructure cung cấp danh mục mẫu và API với SQLite. catalog.ts chỉ cung cấp dữ liệu khởi tạo. Sau lần chạy đầu tiên, dùng trang quản trị để thay đổi hàng hóa.
 - ui chứa giao diện và biểu mẫu. main.tsx cấu hình tên thương hiệu và truyền danh mục vào Store.
 
 ## Kế hoạch triển khai
 
 1. Duyệt tên, nhận diện, ảnh thật, giá, địa bàn giao nhận và chính sách kiểm hàng. Xác nhận thông tin liên hệ trước khi bật gọi nhanh hoặc Zalo.
-2. Thêm quản trị có xác thực để đăng ảnh, cập nhật trạng thái còn hàng, giữ chỗ, đã bán và phân công xử lý yêu cầu. Chặn yêu cầu mới cho món đã bán tại API.
+2. Nếu có nhiều nhân viên, bổ sung tài khoản cá nhân, phân quyền và phân công xử lý yêu cầu.
 3. Trước khi mở cho khách, cấu hình HTTPS, giới hạn theo IP sau proxy tin cậy, sao lưu và kiểm thử khôi phục SQLite. Chốt thời hạn lưu số điện thoại, quy trình xóa và thông báo quyền riêng tư.
 4. Thêm URL sản phẩm, metadata, sitemap và nội dung địa phương đã kiểm chứng. Gỡ noindex sau khi thay toàn bộ ảnh minh họa AI và dữ liệu mẫu. Kiểm thử lại trên điện thoại.

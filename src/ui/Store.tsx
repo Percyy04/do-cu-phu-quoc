@@ -183,8 +183,12 @@ export function Store({ items, brand }: { items: Product[]; brand: string }) {
                   <Heart size={21} />
                 </button>
                 <button className="product" onClick={() => setDialog(item)}>
-                  <small>Mới {item.condition}</small>
-                  <img src={"/" + item.id + ".webp"} alt="" />
+                  <small>
+                    {item.status === "Còn hàng"
+                      ? "Mới " + item.condition
+                      : item.status}
+                  </small>
+                  <img src={item.images[0]} alt="" />
                   <b>{item.name}</b>
                   <strong>{money(item.price)}</strong>
                   <span>
