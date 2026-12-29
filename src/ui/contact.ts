@@ -1,0 +1,5 @@
+export const phone = "0982631746";
+export const telephone = `tel:${phone}`;
+export const zalo = `https://zalo.me/${phone}`;
+export const map =
+  "https://www.google.com/maps/search/?api=1&query=10.23723316192627,103.98365783691406";

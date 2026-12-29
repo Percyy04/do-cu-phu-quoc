@@ -1,27 +1,242 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
+  ArrowLeft,
   ArrowRight,
-  Search,
+  ChevronLeft,
+  ChevronRight,
   Heart,
   MapPin,
-  House,
-  RefreshCw,
-  HandCoins,
-  Truck,
-  ShieldCheck,
-  Handshake,
-  ChevronDown,
   Menu,
+  MessageCircle,
+  Phone,
+  RefreshCw,
+  Search,
 } from "lucide-react";
 import { search, type Product } from "../domain/catalog.ts";
-import { InquiryDialog, money } from "./InquiryDialog.tsx";
+import { InquiryForm, money } from "./InquiryForm.tsx";
+import { map, phone, telephone, zalo } from "./contact.ts";
+import "./storefront.css";
 
-const benefits = [
-  [ShieldCheck, "Kiểm tra tại chỗ", "Xem và thử trước khi mua"],
-  [Truck, "Giao hàng tận nơi", "Hỗ trợ vận chuyển trên đảo"],
-  [HandCoins, "Thu mua tận nhà", "Định giá theo tình trạng"],
-  [Handshake, "Giá cả rõ ràng", "Thỏa thuận trước giao dịch"],
+const navigation = [
+  ["/", "Trang chủ"],
+  ["/san-pham", "Sản phẩm"],
+  ["/thu-mua", "Thu mua"],
+  ["/lien-he", "Liên hệ"],
 ] as const;
+
+const slides = [
+  {
+    title: "Mua bán đồ cũ tại Phú Quốc",
+    description:
+      "Tìm nội thất, điện máy và gia dụng đã qua sử dụng. Xem giá và tình trạng trước khi hẹn xem hàng.",
+    action: "Xem đồ đang bán",
+    path: "/san-pham",
+    image: "/banner.webp",
+  },
+  {
+    title: "Có đồ cần thanh lý?",
+    description:
+      "Cho cửa hàng biết món đồ, tình trạng và khu vực. Hai bên hẹn xem đồ rồi thống nhất giá.",
+    action: "Gửi đồ cần bán",
+    path: "/thu-mua",
+    image: "/chair.webp",
+  },
+  {
+    title: "Hẹn xem đồ tại Phú Quốc",
+    description: "Gọi hoặc nhắn Zalo để xác nhận món còn hàng trước khi đến.",
+    action: "Xem chỉ đường",
+    path: map,
+    image: "/fridge.webp",
+  },
+] as const;
+
+function catalogPath(query = "", category = "") {
+  const params = new URLSearchParams();
+  if (query.trim()) params.set("q", query.trim());
+  if (category) params.set("category", category);
+  return "/san-pham" + (params.size ? `?${params}` : "");
+}
+
+function ContactActions() {
+  return (
+    <div className="market-actions">
+      <a className="primary" href={telephone}>
+        <Phone size={18} /> Gọi {phone}
+      </a>
+      <a className="market-secondary" href={zalo}>
+        <MessageCircle size={18} /> Nhắn Zalo
+      </a>
+    </div>
+  );
+}
+
+function Slider({ href }: { href: (path: string) => string }) {
+  const [index, setIndex] = useState(0);
+  const slide = slides[index];
+  function move(delta: number) {
+    setIndex((current) => (current + delta + slides.length) % slides.length);
+  }
+  return (
+    <section
+      className="market-slider"
+      aria-label="Giới thiệu cửa hàng"
+      aria-roledescription="băng chuyền"
+      onKeyDown={(event) => {
+        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          event.preventDefault();
+          move(event.key === "ArrowLeft" ? -1 : 1);
+        }
+      }}
+    >
+      <div className="market-slide" data-first={index === 0} aria-live="polite">
+        <div className="slide-copy">
+          <p className="market-location">
+            <MapPin size={16} /> PHÚ QUỐC
+          </p>
+          {index === 0 ? <h1>{slide.title}</h1> : <h2>{slide.title}</h2>}
+          <p>{slide.description}</p>
+          <a
+            className="primary"
+            href={slide.path === map ? map : href(slide.path)}
+          >
+            {slide.action}
+            <ArrowRight size={18} />
+          </a>
+        </div>
+        <img src={slide.image} alt="" />
+      </div>
+      <div className="slide-controls">
+        <button aria-label="Ảnh trước" onClick={() => move(-1)}>
+          <ChevronLeft />
+        </button>
+        {slides.map(({ title }, number) => (
+          <button
+            className="slide-dot"
+            key={title}
+            aria-label={title}
+            aria-pressed={number === index}
+            onClick={() => setIndex(number)}
+          >
+            <span />
+          </button>
+        ))}
+        <button aria-label="Ảnh tiếp theo" onClick={() => move(1)}>
+          <ChevronRight />
+        </button>
+      </div>
+    </section>
+  );
+}
+
+function ProductGrid({
+  items,
+  href,
+}: {
+  items: Product[];
+  href: (path: string) => string;
+}) {
+  return (
+    <div className="market-grid">
+      {items.map((item) => (
+        <a
+          className="market-card"
+          key={item.id}
+          href={href(`/san-pham/${encodeURIComponent(item.id)}`)}
+        >
+          <div className="market-photo">
+            <span
+              className="market-stock"
+              data-available={item.status === "Còn hàng"}
+            >
+              {item.status}
+            </span>
+            <img loading="lazy" src={item.images[0]} alt="" />
+          </div>
+          <div className="market-card-copy">
+            <small>{item.category}</small>
+            <h3>{item.name}</h3>
+            <strong>{money(item.price)}</strong>
+            <span className="market-location">
+              <MapPin size={15} />
+              {item.location}
+            </span>
+          </div>
+        </a>
+      ))}
+    </div>
+  );
+}
+
+function ProductDetails({
+  item,
+  preview,
+  saved,
+  toggleSaved,
+}: {
+  item: Product;
+  preview: boolean;
+  saved: boolean;
+  toggleSaved: () => void;
+}) {
+  const [photo, setPhoto] = useState(0);
+  return (
+    <article className="market-detail">
+      <div className="market-gallery">
+        <img src={item.images[photo]} alt={item.name} />
+        {item.images.length > 1 && (
+          <div className="thumbnails">
+            {item.images.map((image, index) => (
+              <button
+                key={image}
+                aria-pressed={photo === index}
+                onClick={() => setPhoto(index)}
+              >
+                <img alt={`Xem ảnh ${index + 1}`} src={image} />
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+      <div className="market-detail-copy">
+        <p className="market-location">
+          <MapPin size={16} />
+          {item.location} · {item.category}
+        </p>
+        <h1>{item.name}</h1>
+        <p className="market-stock" data-available={item.status === "Còn hàng"}>
+          {item.status}
+        </p>
+        <strong>{money(item.price)}</strong>
+        <p>Độ mới: {item.condition}</p>
+        <p>{item.description}</p>
+        <ContactActions />
+        <button
+          className="market-secondary market-save"
+          aria-pressed={saved}
+          onClick={toggleSaved}
+        >
+          <Heart size={18} fill={saved ? "currentColor" : "none"} />{" "}
+          {saved ? "Đã lưu món này" : "Lưu món này"}
+        </button>
+        {item.status === "Còn hàng" && (
+          <div className="market-panel">
+            <h2>Hẹn xem món này</h2>
+            <InquiryForm product={item.id} preview={preview} />
+          </div>
+        )}
+      </div>
+    </article>
+  );
+}
+
+function currentRoute(preview: boolean) {
+  return new URL(
+    preview
+      ? location.hash.slice(1) || "/"
+      : location.pathname + location.search,
+    location.origin === "null" ? "http://localhost" : location.origin,
+  );
+}
 
 export function Store({
   brand,
@@ -30,259 +245,368 @@ export function Store({
   brand: string;
   preview?: Product[];
 }) {
+  const [route, setRoute] = useState(() => currentRoute(!!preview));
   const [items, setItems] = useState(preview ?? []);
-  const [loadStatus, setLoadStatus] = useState<"loading" | "ready" | "error">(
+  const [status, setStatus] = useState<"ready" | "loading" | "error">(
     preview ? "ready" : "loading",
   );
+  const main = useRef<HTMLElement>(null);
+  const menu = useRef<HTMLButtonElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [saved, setSaved] = useState<string[]>(() => {
+    try {
+      const value: unknown = JSON.parse(localStorage.getItem("saved") ?? "[]");
+      return Array.isArray(value)
+        ? value.filter((id): id is string => typeof id === "string")
+        : [];
+    } catch {
+      return [];
+    }
+  });
+  function toggleSaved(id: string) {
+    const next = saved.includes(id)
+      ? saved.filter((value) => value !== id)
+      : [...saved, id];
+    setSaved(next);
+    try {
+      localStorage.setItem("saved", JSON.stringify(next));
+    } catch {
+      // The selection is still available for this page when storage is blocked.
+    }
+  }
+  const pathname = route.pathname.replace(/\/$/, "") || "/";
+  const productRoute = /^\/san-pham\/([^/]+)$/.exec(pathname);
+  const query = route.searchParams.get("q") ?? "";
+  const category = route.searchParams.get("category") ?? "";
+  const categories = [...new Set(items.map((item) => item.category))];
+  const item =
+    productRoute &&
+    items.find((item) => encodeURIComponent(item.id) === productRoute[1]);
+  const selected = productRoute ? "/san-pham" : pathname;
+  const href = (path: string) => (preview ? "#" + path : path);
+
   async function load() {
     try {
       const response = await fetch("/api/products", { cache: "no-store" });
       if (!response.ok) throw new Error("Catalog unavailable");
       setItems(await response.json());
-      setLoadStatus("ready");
+      setStatus("ready");
     } catch {
-      setLoadStatus("error");
+      setStatus("error");
     }
   }
+
   useEffect(() => {
-    if (preview) return;
-    void load();
-    window.addEventListener("focus", load);
-    return () => window.removeEventListener("focus", load);
+    if (!preview) {
+      void load();
+      window.addEventListener("focus", load);
+      return () => window.removeEventListener("focus", load);
+    }
+    function change() {
+      setRoute(currentRoute(true));
+      setMenuOpen(false);
+      window.scrollTo(0, 0);
+      main.current?.focus({ preventScroll: true });
+    }
+    window.addEventListener("hashchange", change);
+    return () => window.removeEventListener("hashchange", change);
   }, [preview]);
-  const [query, setQuery] = useState("");
-  const [category, setCategory] = useState("");
-  const [saved, setSaved] = useState<string[]>(() =>
-    JSON.parse(localStorage.getItem("saved") || "[]"),
+
+  useEffect(() => {
+    const label = item
+      ? item.name
+      : (navigation.find(([path]) => path === selected)?.[1] ??
+        "Không tìm thấy");
+    document.title =
+      selected === "/"
+        ? `Mua bán đồ cũ tại Phú Quốc | ${brand}`
+        : `${label} | ${brand}`;
+  }, [brand, item, selected]);
+
+  const unavailable =
+    status !== "ready" && (pathname === "/san-pham" || !!productRoute);
+  const popular = items
+    .filter(({ status }) => status === "Còn hàng")
+    .slice(0, 4);
+  const onlySaved = route.searchParams.get("saved") === "1";
+  const results = search(items, query, category).filter(
+    (product) => !onlySaved || saved.includes(product.id),
   );
-  const [favorites, setFavorites] = useState(false);
-  const [dialog, setDialog] = useState<Product | null | undefined>();
-  const [open, setOpen] = useState(false);
-  const categories = [...new Set(items.map((p) => p.category))];
-  const visible = search(items, query, category).filter(
-    (p) => !favorites || saved.includes(p.id),
-  );
-  function toggle(id: string) {
-    const next = saved.includes(id)
-      ? saved.filter((x) => x !== id)
-      : [...saved, id];
-    setSaved(next);
-    localStorage.setItem("saved", JSON.stringify(next));
-  }
-  function showCatalog(filter = "", onlySaved = false) {
-    setQuery("");
-    setCategory(filter);
-    setFavorites(onlySaved);
-    setOpen(false);
-    document.getElementById("hang")?.scrollIntoView();
-  }
-  const sell = () => {
-    setOpen(false);
-    setDialog(null);
-  };
+
   return (
-    <>
-      <header id="top" className="wrap">
-        <a className="brand" href="#top">
+    <div className="market">
+      <div className="market-top">
+        <div className="wrap">
+          <a href={map}>
+            <MapPin size={15} />
+            Phú Quốc · Xem vị trí
+          </a>
+          <a href={telephone}>
+            <Phone size={15} />
+            {phone}
+          </a>
+        </div>
+      </div>
+      <header className="wrap market-header">
+        <a className="brand" href={href("/")}>
           <RefreshCw strokeWidth={3} />
           {brand}
         </a>
         <form
           className="search"
-          onSubmit={(e) => {
-            e.preventDefault();
-            setFavorites(false);
-            setCategory("");
-            document.getElementById("hang")?.scrollIntoView();
+          role="search"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const value = String(new FormData(event.currentTarget).get("q"));
+            location.assign(href(catalogPath(value)));
           }}
         >
           <input
-            aria-label="Tìm kiếm"
+            key={query}
+            defaultValue={query}
+            name="q"
+            aria-label="Tìm đồ cũ"
             type="search"
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setFavorites(false);
-              setCategory("");
-            }}
-            placeholder="Bạn muốn tìm món đồ gì?"
+            placeholder="Tìm tủ lạnh, bàn ghế…"
           />
-          <button aria-label="Tìm">
-            <Search />
+          <button aria-label="Tìm kiếm">
+            <Search size={20} />
           </button>
         </form>
-        <button
-          className="saved"
-          aria-label={"Đã lưu (" + saved.length + ")"}
-          onClick={() => showCatalog("", true)}
-        >
-          <Heart />
-          <span>Đã lưu</span> ({saved.length})
-        </button>
-        <button className="primary" onClick={sell}>
-          <HandCoins />
+        <a className="primary" href={href("/thu-mua")}>
           Bán đồ cũ
-        </button>
+        </a>
       </header>
-      <nav>
+      <nav
+        className="market-nav"
+        aria-label="Điều hướng chính"
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && menuOpen) {
+            setMenuOpen(false);
+            menu.current?.focus();
+          }
+        }}
+      >
         <div className="wrap">
-          <a href="#top">
-            <House size={18} />
-            Trang chủ
-          </a>
-          <div className="dropdown">
-            <button onClick={() => setOpen(!open)} aria-expanded={open}>
-              <Menu size={19} />
-              Danh mục
-              <ChevronDown size={16} />
-            </button>
-            {open && (
-              <div className="options">
-                {["", ...categories].map((c) => (
-                  <button key={c} onClick={() => showCatalog(c)}>
-                    {c || "Tất cả sản phẩm"}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-          <button onClick={sell}>Thu mua</button>
-          <a href="#huong-dan">Hướng dẫn</a>
-          <span>
-            <MapPin size={18} />
-            Phú Quốc
-          </span>
-        </div>
-      </nav>
-      <main className="wrap">
-        <section className="hero">
-          <div>
-            <b>
-              <MapPin size={16} /> PHÚ QUỐC
-            </b>
-            <h1>
-              Mua bán đồ cũ
-              <br />
-              tại Phú Quốc
-            </h1>
-            <p>
-              Tìm đồ nội thất, điện máy và gia dụng đã qua sử dụng. Có đồ cần
-              thanh lý? Gửi thông tin để cửa hàng định giá.
-            </p>
-            <div className="hero-actions">
-              <button className="primary" onClick={() => showCatalog()}>
-                Xem đồ đang bán <ArrowRight size={19} />
-              </button>
-              <button className="secondary" onClick={sell}>
-                Bán đồ cũ
-              </button>
-            </div>
-          </div>
-        </section>
-        <section className="benefits">
-          {benefits.map(([Icon, title, caption]) => (
-            <div key={title}>
-              <Icon />
-              <div>
-                <b>{title}</b>
-                <small>{caption}</small>
-              </div>
-            </div>
-          ))}
-        </section>
-        <section id="hang">
-          <div className="heading">
-            <h2>
-              {favorites
-                ? "Đồ đã lưu"
-                : query
-                  ? "Kết quả tìm kiếm"
-                  : "Đồ cũ đang bán"}
-            </h2>
-            <div className="filters">
-              {["", ...categories].map((c) => (
-                <button
-                  key={c}
-                  aria-pressed={category === c && !favorites && !query}
-                  onClick={() => showCatalog(c)}
-                >
-                  {c || "Tất cả"}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="grid">
-            {visible.map((item) => (
-              <article key={item.id}>
-                <button
-                  className="like"
-                  aria-label={"Lưu " + item.name}
-                  aria-pressed={saved.includes(item.id)}
-                  onClick={() => toggle(item.id)}
-                >
-                  <Heart size={21} />
-                </button>
-                <button className="product" onClick={() => setDialog(item)}>
-                  <small>
-                    {item.status === "Còn hàng"
-                      ? "Mới " + item.condition
-                      : item.status}
-                  </small>
-                  <img src={item.images[0]} alt="" />
-                  <b>{item.name}</b>
-                  <strong>{money(item.price)}</strong>
-                  <span>
-                    <MapPin size={15} />
-                    {item.location}
-                  </span>
-                </button>
-              </article>
+          <button
+            className="market-menu"
+            ref={menu}
+            aria-expanded={menuOpen}
+            aria-controls="market-links"
+            onClick={() => setMenuOpen(!menuOpen)}
+          >
+            <Menu size={20} /> Menu
+          </button>
+          <div id="market-links" className="market-links" data-open={menuOpen}>
+            {navigation.map(([path, label]) => (
+              <a
+                key={path}
+                href={href(path)}
+                aria-current={path === selected ? "page" : undefined}
+                onClick={() => setMenuOpen(false)}
+              >
+                {label}
+              </a>
             ))}
           </div>
-          {loadStatus === "loading" && <p role="status">Đang tải danh mục…</p>}
-          {loadStatus === "error" && (
-            <p role="status">
-              Không tải được danh mục. <button onClick={load}>Thử lại</button>
-            </p>
-          )}
-          {loadStatus === "ready" && !visible.length && (
+          <a className="market-nav-location" href={map}>
+            <MapPin size={17} /> Chỉ đường
+          </a>
+        </div>
+      </nav>
+      <main className="wrap market-main" ref={main} tabIndex={-1}>
+        {pathname === "/" ? (
+          <>
+            <Slider href={href} />
+            <section className="market-section">
+              <h2>Mua theo danh mục</h2>
+              <div className="market-chips">
+                {categories.map((name) => (
+                  <a key={name} href={href(catalogPath("", name))}>
+                    {name}
+                  </a>
+                ))}
+              </div>
+            </section>
+            <section className="market-section">
+              <div className="market-heading">
+                <h2>Đồ cũ đang bán</h2>
+                <a href={href("/san-pham")}>
+                  Xem tất cả <ArrowRight size={16} />
+                </a>
+              </div>
+              <ProductGrid items={popular} href={href} />
+              {!popular.length && (
+                <p role="status">
+                  {status === "loading"
+                    ? "Đang tải sản phẩm…"
+                    : status === "error"
+                      ? "Chưa tải được danh mục."
+                      : "Chưa có sản phẩm còn hàng."}
+                </p>
+              )}
+            </section>
+            <section className="market-panel sell-callout">
+              <div>
+                <h2>Có đồ muốn bán?</h2>
+                <p>Gửi thông tin để cửa hàng liên hệ định giá.</p>
+              </div>
+              <a className="primary" href={href("/thu-mua")}>
+                Gửi đồ cần bán <ArrowRight size={18} />
+              </a>
+            </section>
+          </>
+        ) : unavailable ? (
+          <section className="market-panel" role="status">
+            <h1>Sản phẩm</h1>
+            {status === "loading" ? (
+              <p>Đang tải danh mục…</p>
+            ) : (
+              <>
+                <p>Chưa tải được danh mục.</p>
+                <button className="market-secondary" onClick={load}>
+                  Thử lại
+                </button>
+              </>
+            )}
+          </section>
+        ) : pathname === "/san-pham" ? (
+          <>
+            <div className="page-intro">
+              <h1>{onlySaved ? "Đồ đã lưu" : "Danh mục đồ cũ"}</h1>
+              <p>
+                {query ? `Kết quả cho “${query}” · ` : ""}
+                {results.length} sản phẩm
+              </p>
+            </div>
+            <div className="market-chips" aria-label="Lọc danh mục">
+              {["", ...categories].map((name) => (
+                <a
+                  key={name}
+                  href={href(catalogPath(query, name))}
+                  aria-current={
+                    !onlySaved && name === category ? "true" : undefined
+                  }
+                >
+                  {name || "Tất cả"}
+                </a>
+              ))}
+              <a
+                href={href("/san-pham?saved=1")}
+                aria-current={onlySaved ? "true" : undefined}
+              >
+                Đồ đã lưu
+              </a>
+              {(query || category || onlySaved) && (
+                <a href={href("/san-pham")}>Xóa bộ lọc</a>
+              )}
+            </div>
+            <ProductGrid items={results} href={href} />
+            {!results.length && (
+              <p className="notice" role="status">
+                Không tìm thấy sản phẩm phù hợp.
+              </p>
+            )}
+          </>
+        ) : item ? (
+          <>
+            <a className="market-back" href={href("/san-pham")}>
+              <ArrowLeft size={18} /> Danh mục
+            </a>
+            <ProductDetails
+              key={item.id}
+              item={item}
+              preview={!!preview}
+              saved={saved.includes(item.id)}
+              toggleSaved={() => toggleSaved(item.id)}
+            />
+          </>
+        ) : pathname === "/thu-mua" ? (
+          <>
+            <div className="page-intro">
+              <h1>Thu mua đồ cũ tại Phú Quốc</h1>
+              <p>Nội thất, gia dụng và điện máy đã qua sử dụng.</p>
+            </div>
+            <div className="market-columns">
+              <section className="market-panel">
+                <h2>Gửi đồ cần bán</h2>
+                <InquiryForm preview={!!preview} />
+              </section>
+              <section className="market-panel">
+                <h2>Quy trình thu mua</h2>
+                <ol>
+                  <li>Gửi tên món đồ, tình trạng và khu vực.</li>
+                  <li>Cửa hàng gọi lại để hẹn xem và định giá.</li>
+                  <li>Hai bên thống nhất giá trước khi giao nhận.</li>
+                </ol>
+                <p>Có ảnh món đồ? Gửi qua Zalo để cửa hàng xem trước.</p>
+                <ContactActions />
+              </section>
+            </div>
+          </>
+        ) : pathname === "/lien-he" ? (
+          <>
+            <div className="page-intro">
+              <h1>Liên hệ {brand}</h1>
+              <p>Hẹn xem hàng hoặc trao đổi về đồ cần thanh lý.</p>
+            </div>
+            <div className="market-columns">
+              <section className="market-panel">
+                <h2>Điện thoại và Zalo</h2>
+                <p>Cùng một số để gọi và nhắn tin.</p>
+                <ContactActions />
+              </section>
+              <section className="market-panel">
+                <h2>Vị trí tại Phú Quốc</h2>
+                <p>Mở vị trí cửa hàng bằng ghim Google Maps.</p>
+                <a className="primary" href={map}>
+                  <MapPin size={18} /> Mở Google Maps
+                </a>
+              </section>
+            </div>
+          </>
+        ) : (
+          <section className="market-panel">
+            <h1>Không tìm thấy {productRoute ? "sản phẩm" : "trang"}</h1>
             <p>
-              {favorites
-                ? "Bạn chưa lưu sản phẩm nào."
-                : "Không tìm thấy sản phẩm."}{" "}
-              <button onClick={() => showCatalog()}>Xem tất cả</button>
+              {productRoute
+                ? "Món đồ này không còn hiển thị."
+                : "Liên kết bạn mở không có trong cửa hàng."}
             </p>
-          )}
-        </section>
-        <section id="huong-dan">
-          <h2>Hướng dẫn mua bán</h2>
-          <details>
-            <summary>Mua đồ cũ như thế nào?</summary>
-            <p>
-              Chọn sản phẩm và để lại số điện thoại. Cửa hàng sẽ xác nhận tình
-              trạng, hẹn xem hàng và báo phí giao đến khu vực của bạn.
-            </p>
-          </details>
-          <details>
-            <summary>Tôi muốn bán đồ đang dùng</summary>
-            <p>
-              Chọn “Bán đồ cũ”, mô tả món đồ và khu vực. Sau khi trao đổi qua
-              điện thoại, hai bên hẹn kiểm tra và thống nhất giá trước khi
-              chuyển đồ.
-            </p>
-          </details>
-        </section>
+            <div className="market-actions">
+              <a className="primary" href={href("/san-pham")}>
+                Xem danh mục
+              </a>
+              <a className="market-secondary" href={href("/")}>
+                Về trang chủ
+              </a>
+            </div>
+          </section>
+        )}
       </main>
-      <footer>
-        {brand} {preview ? " · Bản xem thử với dữ liệu mẫu" : ""}
+      <footer className="market-footer">
+        <div className="wrap">
+          <strong>{brand}</strong>
+          <a href={telephone}>
+            <Phone size={17} />
+            {phone}
+          </a>
+          <a href={zalo}>Zalo</a>
+          <a href={map}>
+            <MapPin size={17} />
+            Xem vị trí tại Phú Quốc
+          </a>
+          {preview && <small>Bản demo với dữ liệu mẫu</small>}
+        </div>
       </footer>
-      {dialog !== undefined && (
-        <InquiryDialog
-          item={dialog}
-          preview={!!preview}
-          close={() => setDialog(undefined)}
-        />
-      )}
-    </>
+      <aside className="market-mobile-actions" aria-label="Liên hệ nhanh">
+        <a href={telephone}>
+          <Phone size={18} /> Gọi điện
+        </a>
+        <a href={zalo}>
+          <MessageCircle size={18} /> Zalo
+        </a>
+      </aside>
+    </div>
   );
 }

@@ -1,8 +1,8 @@
 # Đồ cũ Phú Quốc
 
-Trang chủ tại `/` và `/do-cu` hiển thị danh mục từ SQLite. Khách chọn một món để yêu cầu gọi lại hoặc gửi thông tin đồ cần bán để cửa hàng định giá. Yêu cầu được lưu và xử lý tại `/admin`.
+Trang chủ ở `/`. Catalog ở `/san-pham`, chi tiết ở `/san-pham/:id`, thu mua ở `/thu-mua` và thông tin liên hệ ở `/lien-he`. Đường dẫn cũ `/do-cu` chuyển đến catalog. Khách có thể yêu cầu gọi lại hoặc gửi thông tin để cửa hàng định giá. Quản trị xử lý yêu cầu tại `/admin`.
 
-Chạy `npm run standalone` để tạo `dist/Do-cu-Phu-Quoc.html`. Bản HTML dùng danh mục mẫu và cần máy chủ để gửi yêu cầu thật.
+Sửa thông tin liên hệ trong `src/ui/contact.ts`. Slider dùng ảnh tạm trong `public/`. Chạy `npm run standalone` để tạo `dist/Do-cu-Phu-Quoc.html` với đường dẫn dạng hash. GitHub Pages triển khai bản này bằng dữ liệu mẫu. Bản demo có liên kết điện thoại, Zalo và Maps. Biểu mẫu gửi yêu cầu cần máy chủ.
 
 ## Chạy dự án
 

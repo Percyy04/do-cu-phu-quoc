@@ -5,7 +5,9 @@ import "./ui/style.css";
 const root = createRoot(document.getElementById("root")!);
 const route = location.pathname.replace(/\/$/, "");
 
-if (route === "/admin") {
+if (route === "/do-cu") {
+  location.replace("/san-pham" + location.search);
+} else if (route === "/admin") {
   const { Admin } = await import("./ui/admin/Admin.tsx");
   root.render(<Admin brand={brand} />);
 } else {
