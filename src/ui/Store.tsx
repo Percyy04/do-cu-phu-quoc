@@ -2,32 +2,22 @@ import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Heart,
   MapPin,
-  Menu,
   MessageCircle,
   Phone,
-  RefreshCw,
-  Search,
 } from "lucide-react";
 import { browseCatalog, type Product } from "../domain/catalog.ts";
-import { InquiryForm, money } from "./InquiryForm.tsx";
+import { InquiryForm } from "./InquiryForm.tsx";
+import { money } from "./money.ts";
+import { StoreHeader } from "./StoreHeader.tsx";
+import { catalogPath, navigation, readStoreRoute } from "./storeRoutes.ts";
+import { useCatalog } from "./useCatalog.ts";
 import { address, map, phone, telephone, zalo } from "./contact.ts";
 import { articles } from "./articles.ts";
 import "./storefront.css";
-
-const navigation = [
-  ["/", "Trang chủ"],
-  ["/gioi-thieu", "Giới thiệu"],
-  ["/san-pham", "Sản phẩm"],
-  ["/thu-mua", "Thu mua"],
-  ["/quy-trinh", "Quy trình mua bán"],
-  ["/bai-viet", "Bài viết hữu ích"],
-  ["/lien-he", "Liên hệ"],
-] as const;
 
 const slides = [
   {
@@ -54,13 +44,6 @@ const slides = [
     image: "/fridge.webp",
   },
 ] as const;
-
-function catalogPath(query = "", category = "") {
-  const params = new URLSearchParams();
-  if (query.trim()) params.set("q", query.trim());
-  if (category) params.set("category", category);
-  return "/san-pham" + (params.size ? `?${params}` : "");
-}
 
 const buyingSteps = [
   ["Chọn món đồ", "Xem ảnh, giá và tình trạng trong danh mục."],
@@ -177,7 +160,7 @@ function Slider({ href }: { href: (path: string) => string }) {
           <p className="market-location">
             <MapPin size={16} /> PHÚ QUỐC
           </p>
-          {index === 0 ? <h1>{slide.title}</h1> : <h2>{slide.title}</h2>}
+          <h1>{slide.title}</h1>
           <p>{slide.description}</p>
           <a
             className="primary"
@@ -266,18 +249,21 @@ function ProductDetails({
   saved: boolean;
   toggleSaved: () => void;
 }) {
-  const [photo, setPhoto] = useState(0);
+  const [selectedImage, setSelectedImage] = useState(item.images[0]);
+  const photo = item.images.includes(selectedImage)
+    ? selectedImage
+    : item.images[0];
   return (
     <article className="market-detail">
       <div className="market-gallery">
-        <img src={item.images[photo]} alt={item.name} />
+        <img src={photo} alt={item.name} />
         {item.images.length > 1 && (
           <div className="thumbnails">
             {item.images.map((image, index) => (
               <button
                 key={image}
-                aria-pressed={photo === index}
-                onClick={() => setPhoto(index)}
+                aria-pressed={photo === image}
+                onClick={() => setSelectedImage(image)}
               >
                 <img alt={`Xem ảnh ${index + 1}`} src={image} />
               </button>
@@ -322,15 +308,6 @@ function ProductDetails({
   );
 }
 
-function currentRoute(preview: boolean) {
-  return new URL(
-    preview
-      ? location.hash.slice(1) || "/"
-      : location.pathname + location.search,
-    location.origin === "null" ? "http://localhost" : location.origin,
-  );
-}
-
 export function Store({
   brand,
   preview,
@@ -338,16 +315,9 @@ export function Store({
   brand: string;
   preview?: Product[];
 }) {
-  const [route, setRoute] = useState(() => currentRoute(!!preview));
-  const [items, setItems] = useState(preview ?? []);
-  const [status, setStatus] = useState<"ready" | "loading" | "error">(
-    preview ? "ready" : "loading",
-  );
+  const [route, setRoute] = useState(() => readStoreRoute(!!preview));
+  const { items, status, refresh } = useCatalog(preview);
   const main = useRef<HTMLElement>(null);
-  const menu = useRef<HTMLButtonElement>(null);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [categoryOpen, setCategoryOpen] = useState(false);
-  const categoryToggle = useRef<HTMLButtonElement>(null);
   const [saved, setSaved] = useState<string[]>(() => {
     try {
       const value: unknown = JSON.parse(localStorage.getItem("saved") ?? "[]");
@@ -387,27 +357,10 @@ export function Store({
       : pathname;
   const href = (path: string) => (preview ? "#" + path : path);
 
-  async function load() {
-    try {
-      const response = await fetch("/api/products", { cache: "no-store" });
-      if (!response.ok) throw new Error("Catalog unavailable");
-      setItems(await response.json());
-      setStatus("ready");
-    } catch {
-      setStatus("error");
-    }
-  }
-
   useEffect(() => {
-    if (!preview) {
-      void load();
-      window.addEventListener("focus", load);
-      return () => window.removeEventListener("focus", load);
-    }
+    if (!preview) return;
     function change() {
-      setRoute(currentRoute(true));
-      setMenuOpen(false);
-      setCategoryOpen(false);
+      setRoute(readStoreRoute(true));
       window.scrollTo(0, 0);
       main.current?.focus({ preventScroll: true });
     }
@@ -463,141 +416,13 @@ export function Store({
 
   return (
     <div className="market">
-      <div className="market-top">
-        <div className="wrap">
-          <a href={map}>
-            <MapPin size={15} />
-            {address}
-          </a>
-          <a href={telephone}>
-            <Phone size={15} />
-            {phone}
-          </a>
-        </div>
-      </div>
-      <header className="wrap market-header">
-        <a className="brand" href={href("/")}>
-          <RefreshCw strokeWidth={3} />
-          {brand}
-        </a>
-        <form
-          className="search"
-          role="search"
-          onSubmit={(event) => {
-            event.preventDefault();
-            const value = String(new FormData(event.currentTarget).get("q"));
-            location.assign(href(catalogPath(value)));
-          }}
-        >
-          <input
-            key={query}
-            defaultValue={query}
-            name="q"
-            aria-label="Tìm đồ cũ"
-            type="search"
-            placeholder="Tìm tủ lạnh, bàn ghế…"
-          />
-          <button aria-label="Tìm kiếm">
-            <Search size={20} />
-          </button>
-        </form>
-        <a className="primary" href={href("/thu-mua")}>
-          Bán đồ cũ
-        </a>
-      </header>
-      <nav
-        className="market-nav"
-        aria-label="Điều hướng chính"
-        onKeyDown={(event) => {
-          if (event.key !== "Escape") return;
-          if (categoryOpen) {
-            setCategoryOpen(false);
-            categoryToggle.current?.focus();
-          } else if (menuOpen) {
-            setMenuOpen(false);
-            menu.current?.focus();
-          }
-        }}
-      >
-        <div className="wrap">
-          <button
-            className="market-menu"
-            ref={menu}
-            aria-expanded={menuOpen}
-            aria-controls="market-links"
-            onClick={() => setMenuOpen(!menuOpen)}
-          >
-            <Menu size={20} /> Menu
-          </button>
-          <div id="market-links" className="market-links" data-open={menuOpen}>
-            {navigation.map(([path, label]) =>
-              path === "/san-pham" ? (
-                <div
-                  key={path}
-                  className="market-dropdown"
-                  onBlur={(event) => {
-                    if (!event.currentTarget.contains(event.relatedTarget))
-                      setCategoryOpen(false);
-                  }}
-                >
-                  <button
-                    className="category-toggle"
-                    ref={categoryToggle}
-                    data-current={selected === path}
-                    aria-expanded={categoryOpen}
-                    aria-controls="category-links"
-                    onClick={() => setCategoryOpen(!categoryOpen)}
-                  >
-                    {label} <ChevronDown size={16} />
-                  </button>
-                  <div
-                    id="category-links"
-                    className="category-links"
-                    hidden={!categoryOpen}
-                  >
-                    <a
-                      href={href(path)}
-                      onClick={() => {
-                        setCategoryOpen(false);
-                        setMenuOpen(false);
-                      }}
-                    >
-                      Tất cả sản phẩm
-                    </a>
-                    {categories.map((name) => (
-                      <a
-                        key={name}
-                        href={href(catalogPath("", name))}
-                        onClick={() => {
-                          setCategoryOpen(false);
-                          setMenuOpen(false);
-                        }}
-                      >
-                        {name}
-                      </a>
-                    ))}
-                  </div>
-                </div>
-              ) : (
-                <a
-                  key={path}
-                  href={href(path)}
-                  aria-current={path === selected ? "page" : undefined}
-                  onClick={() => {
-                    setCategoryOpen(false);
-                    setMenuOpen(false);
-                  }}
-                >
-                  {label}
-                </a>
-              ),
-            )}
-          </div>
-          <a className="market-nav-location" href={map}>
-            <MapPin size={17} /> Chỉ đường
-          </a>
-        </div>
-      </nav>
+      <StoreHeader
+        brand={brand}
+        categories={categories}
+        href={href}
+        query={query}
+        selected={selected}
+      />
       <main className="wrap market-main" ref={main} tabIndex={-1}>
         {preview && (
           <p className="market-demo-note">
@@ -712,7 +537,7 @@ export function Store({
             ) : (
               <>
                 <p>Chưa tải được danh mục.</p>
-                <button className="market-secondary" onClick={load}>
+                <button className="market-secondary" onClick={refresh}>
                   Thử lại
                 </button>
               </>

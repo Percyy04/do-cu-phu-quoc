@@ -1,9 +1,5 @@
 import { useState, type FormEvent } from "react";
 
-export function money(value: number) {
-  return value.toLocaleString("vi-VN") + " ₫";
-}
-
 export function InquiryForm({
   product,
   preview,

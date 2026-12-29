@@ -19,18 +19,13 @@ a,
 nav span,
 .brand,
 header,
-nav .wrap,
-.benefits > div,
-.heading,
-.filters,
-.product span {
+nav .wrap {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 button,
-a,
-summary {
+a {
   font: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -124,118 +119,24 @@ nav span {
   margin-left: auto;
   font-size: 15px;
 }
-.dropdown {
-  position: relative;
-}
-.options {
-  position: absolute;
-  z-index: 2;
-  background: white;
-  color: #15382a;
-  width: 210px;
-  box-shadow: 0 6px 18px #0002;
-}
-.options button {
-  width: 100%;
-}
-.hero {
-  margin: 22px 0;
-  background: #bedff4 url(/banner.webp) center/cover;
-  border-radius: 13px;
-  aspect-ratio: 3.06;
-  display: flex;
-  align-items: center;
-  padding: 3% 4.5%;
-  color: #123344;
-}
-.hero b {
-  color: #056737;
-  font-size: 14px;
-  letter-spacing: 1.5px;
-}
 h1 {
   font-size: clamp(36px, 4.2vw, 56px);
   line-height: 1.12;
   letter-spacing: -1.7px;
   margin: 13px 0;
 }
-.hero p {
-  margin: 0 0 24px;
-  max-width: 42vw;
-}
-.benefits,
-.grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-}
-.benefits {
-  border: 1px solid var(--border);
-  padding: 22px 0;
-  border-radius: 10px;
-}
-.benefits > div {
-  justify-content: center;
-  gap: 14px;
-  border-right: 1px solid var(--border);
-}
-.benefits > div:last-child {
-  border: none;
-}
-.benefits svg {
-  color: var(--green);
-  width: 34px;
-  height: 34px;
-}
-small,
-.product span {
+small {
   color: #60706d;
   font-size: 14px;
   display: block;
   font-weight: 400;
   margin-top: 3px;
 }
-#hang,
-#huong-dan {
-  padding-top: 36px;
-  min-height: 270px;
-}
-.heading {
-  justify-content: space-between;
-  margin-bottom: 20px;
-  flex-wrap: wrap;
-}
 h2 {
   font-size: 27px;
   margin: 0;
   letter-spacing: -0.6px;
 }
-.heading h2 {
-  border-left: 5px solid var(--green);
-  padding-left: 12px;
-  line-height: 1.1;
-}
-.filters button {
-  font-size: 15px;
-  border-radius: 22px;
-  padding: 8px 17px;
-  background: #f3f6f5;
-}
-.filters button[aria-pressed="true"] {
-  background: var(--green);
-  color: white;
-}
-.grid {
-  gap: 18px;
-}
-article {
-  position: relative;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-}
-article:hover {
-  box-shadow: 0 6px 22px #00281612;
-}
-.like,
 .close {
   position: absolute;
   top: 8px;
@@ -244,28 +145,6 @@ article:hover {
   height: 44px;
   justify-content: center;
   color: #65716e;
-}
-.like[aria-pressed="true"] svg {
-  fill: crimson;
-  color: crimson;
-}
-.product {
-  display: block;
-  text-align: left;
-  width: 100%;
-  padding: 18px;
-  font-size: 18px;
-}
-.product small {
-  position: absolute;
-  left: 13px;
-  top: 11px;
-  background: #e6f7ec;
-  color: #067438;
-  border-radius: 4px;
-  padding: 4px 8px;
-  font-weight: bold;
-  font-size: 12px;
 }
 img {
   display: block;
@@ -279,14 +158,6 @@ strong {
   color: #d44219;
   font-size: 21px;
   margin-top: 7px;
-}
-.product span {
-  display: flex;
-  gap: 4px;
-}
-details {
-  padding: 18px 0;
-  border-bottom: 1px solid var(--border);
 }
 footer {
   padding: 25px;
@@ -314,23 +185,6 @@ dialog .primary {
 @media (max-width: 980px) {
   .brand {
     font-size: 20px;
-  }
-  .saved span,
-  .benefits small {
-    display: none;
-  }
-  .benefits > div {
-    font-size: 14px;
-  }
-  .hero p {
-    max-width: 40vw;
-  }
-  .hero {
-    aspect-ratio: auto;
-    background-size: 100% 100%;
-  }
-  .grid {
-    grid-template-columns: repeat(2, 1fr);
   }
   header {
     gap: 14px;
@@ -360,14 +214,6 @@ dialog .primary {
     width: 25px;
     height: 28px;
   }
-  .saved {
-    margin-left: auto;
-    font-size: 13px;
-    gap: 2px;
-  }
-  .saved svg {
-    width: 18px;
-  }
   header .primary {
     font-size: 13px;
     padding: 9px;
@@ -385,91 +231,15 @@ dialog .primary {
     padding: 12px 6px;
     font-size: 13px;
   }
-  .hero {
-    margin: 13px 0;
-    padding: 22px 17px;
-    background-size: 100% auto;
-    background-position: center bottom;
-    background-repeat: no-repeat;
-    background-image:
-      linear-gradient(to bottom, #bedff4 0%, transparent 18%), url(/banner.webp);
-    min-height: 300px;
-    align-items: start;
-  }
-  .hero b {
-    font-size: 11px;
-  }
-  .hero p {
-    display: none;
-  }
   h1 {
     font-size: 32px;
     margin: 6px 0 22px;
   }
-  .hero .primary {
-    font-size: 13px;
-    padding: 10px;
-    gap: 4px;
-  }
-  .benefits {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 15px 0;
-    padding: 15px 0;
-  }
-  .benefits > div {
-    justify-content: start;
-    padding-left: 9px;
-    font-size: 12px;
-    gap: 6px;
-    border: 0;
-  }
-  .benefits svg {
-    width: 22px;
-    height: 22px;
-  }
   h2 {
     font-size: 22px;
   }
-  .filters {
-    overflow: auto;
-    width: 100%;
-    margin-top: 8px;
-  }
-  .filters button {
-    font-size: 13px;
-    padding: 7px 12px;
-    flex: none;
-  }
-  .grid {
-    gap: 10px;
-  }
-  .product {
-    padding: 10px;
-    font-size: 15px;
-  }
-  .product b {
-    display: block;
-    min-height: 44px;
-  }
-  .product small {
-    font-size: 10px;
-    left: 8px;
-  }
-
-  .product img {
-    height: 125px;
-    margin-top: 33px;
-  }
   strong {
     font-size: 18px;
-  }
-}
-@media (min-width: 500px) and (max-width: 760px) {
-  .hero {
-    background-size: 100% 100%;
-  }
-  .hero h1 {
-    font-size: 28px;
   }
 }
 @media (max-width: 365px) {
@@ -478,16 +248,6 @@ dialog .primary {
   }
   .brand svg {
     display: none;
-  }
-  .hero .primary svg {
-    display: none;
-  }
-}
-@media (max-width: 499px) {
-  .hero {
-    background-size:
-      100% 33vw,
-      100% auto;
   }
 }
 .thumbnails {
@@ -520,33 +280,4 @@ dialog .primary {
 button:disabled {
   cursor: wait;
   opacity: 0.7;
-}
-
-.hero b,
-.hero-actions {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  flex-wrap: wrap;
-}
-.hero p {
-  max-width: min(100%, 395px);
-}
-.hero .secondary {
-  color: #056737;
-  background: white;
-  padding: 11px 20px;
-  min-height: 44px;
-  border: 1px solid #056737;
-  border-radius: 7px;
-}
-@media (max-width: 760px) {
-  .hero .primary,
-  .hero .secondary {
-    font-size: 13px;
-    padding-inline: 10px;
-  }
-  .hero .primary {
-    min-height: 44px;
-  }
 }

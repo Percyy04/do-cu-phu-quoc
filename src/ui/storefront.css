@@ -632,3 +632,27 @@
     border-radius: 0;
   }
 }
+
+@media (min-width: 641px) {
+  .market-nav .market-links {
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .market-nav .market-nav-location {
+    flex-shrink: 0;
+  }
+}
+@media (max-width: 640px) {
+  .market-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .market-header .brand {
+    grid-column: 1 / -1;
+  }
+  .market-header .search {
+    order: initial;
+    width: 100%;
+  }
+}

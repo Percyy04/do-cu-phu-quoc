@@ -20,7 +20,7 @@ import {
   search,
   type Dashboard,
 } from "../../domain/catalog.ts";
-import { money } from "../InquiryForm.tsx";
+import { money } from "../money.ts";
 import { call } from "./client.ts";
 import { Editor, type Edit } from "./Editor.tsx";
 import "./admin.css";
