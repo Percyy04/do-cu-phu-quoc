@@ -53,7 +53,7 @@ export function HeroSlider({
         }
       }}
     >
-      <div className="bt-hero-frame">
+      <div className="wrap bt-hero-frame">
         <button
           type="button"
           className="bt-hero-arrow bt-hero-prev"

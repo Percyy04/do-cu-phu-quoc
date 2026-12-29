@@ -1,18 +1,16 @@
-/* ---------- Hero Slider (Full-Bleed) ---------- */
+/* ---------- Hero Slider ---------- */
 .bt-hero-band {
-  background: linear-gradient(125deg, #ffffff 0%, #f1f8f2 100%);
+  background: var(--bt-hero);
   padding-block: 0;
   border-bottom: 1px solid #dcdcdc;
 }
 .bt-hero-frame {
   position: relative;
-  width: 100%;
-  margin: 0;
+  background: linear-gradient(125deg, #ffffff 0%, #f1f8f2 100%);
+  border-inline: 1px solid #dcdcdc;
   overflow: hidden;
 }
 .bt-hero-slide {
-  width: min(1170px, 94%);
-  margin-inline: auto;
   display: grid;
   grid-template-columns: 1.05fr 0.95fr;
   align-items: center;
