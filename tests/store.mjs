@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { products } from "../src/infrastructure/catalog.ts";
-import { search } from "../src/domain/catalog.ts";
+import { browseCatalog, search } from "../src/domain/catalog.ts";
 import { submit } from "../src/application/request.ts";
 test("Vietnamese search folds accents and respects category", () => {
   assert.equal(
@@ -30,4 +30,24 @@ test("invalid requests never reach storage", () => {
       false,
     );
   }
+});
+
+test("Catalog combines search, availability and price order without changing stock order", () => {
+  const items = [
+    { ...products[0], id: "reserved", status: "Giữ chỗ" },
+    { ...products[0], id: "hidden", status: "Ẩn" },
+    ...products,
+  ];
+  const filters = { query: "", category: "", inStock: true, sort: "price-asc" };
+  assert.deepEqual(
+    browseCatalog(items, filters).map(({ id }) => id),
+    ["chair", "fridge", "tv", "washer", "sample-ac"],
+  );
+  assert.deepEqual(
+    browseCatalog(items, { ...filters, query: "tu lanh", inStock: false }).map(
+      ({ id }) => id,
+    ),
+    ["reserved", "fridge"],
+  );
+  assert.equal(items[0].id, "reserved");
 });

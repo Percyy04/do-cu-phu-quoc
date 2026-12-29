@@ -31,6 +31,28 @@ export function search(
     );
   });
 }
+export function browseCatalog(
+  items: readonly Product[],
+  {
+    query,
+    category,
+    inStock,
+    sort,
+  }: {
+    query: string;
+    category: string;
+    inStock: boolean;
+    sort: string;
+  },
+) {
+  const results = search(items, query, category).filter(
+    ({ status }) => status !== "Ẩn" && (!inStock || status === "Còn hàng"),
+  );
+  if (sort === "price-asc") results.sort((a, b) => a.price - b.price);
+  if (sort === "price-desc") results.sort((a, b) => b.price - a.price);
+  return results;
+}
+
 export const stock = ["Còn hàng", "Giữ chỗ", "Đã bán", "Ẩn"] as const;
 export const workflow = [
   "Mới",

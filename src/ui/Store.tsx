@@ -12,7 +12,7 @@ import {
   RefreshCw,
   Search,
 } from "lucide-react";
-import { search, type Product } from "../domain/catalog.ts";
+import { browseCatalog, type Product } from "../domain/catalog.ts";
 import { InquiryForm, money } from "./InquiryForm.tsx";
 import { address, map, phone, telephone, zalo } from "./contact.ts";
 import "./storefront.css";
@@ -166,9 +166,11 @@ function Slider({ href }: { href: (path: string) => string }) {
 function ProductGrid({
   items,
   href,
+  filters = "",
 }: {
   items: Product[];
   href: (path: string) => string;
+  filters?: string;
 }) {
   return (
     <div className="market-grid">
@@ -176,7 +178,7 @@ function ProductGrid({
         <a
           className="market-card"
           key={item.id}
-          href={href(`/san-pham/${encodeURIComponent(item.id)}`)}
+          href={href(`/san-pham/${encodeURIComponent(item.id)}${filters}`)}
         >
           <div className="market-photo">
             <span
@@ -188,7 +190,9 @@ function ProductGrid({
             <img loading="lazy" src={item.images[0]} alt="" />
           </div>
           <div className="market-card-copy">
-            <small>{item.category}</small>
+            <small>
+              {item.category} · Độ mới {item.condition}
+            </small>
             <h3>{item.name}</h3>
             <strong>{money(item.price)}</strong>
             <span className="market-location">
@@ -253,6 +257,11 @@ function ProductDetails({
           <Heart size={18} fill={saved ? "currentColor" : "none"} />{" "}
           {saved ? "Đã lưu món này" : "Lưu món này"}
         </button>
+        {item.status !== "Còn hàng" && (
+          <p className="notice">
+            Bạn có thể hỏi cửa hàng về món tương tự qua điện thoại hoặc Zalo.
+          </p>
+        )}
         {item.status === "Còn hàng" && (
           <div className="market-panel">
             <h2>Hẹn xem món này</h2>
@@ -364,9 +373,32 @@ export function Store({
     .filter(({ status }) => status === "Còn hàng")
     .slice(0, 4);
   const onlySaved = route.searchParams.get("saved") === "1";
-  const results = search(items, query, category).filter(
-    (product) => !onlySaved || saved.includes(product.id),
-  );
+  const inStock = route.searchParams.get("stock") === "1";
+  const sortParam = route.searchParams.get("sort");
+  const sort =
+    sortParam === "price-asc" || sortParam === "price-desc" ? sortParam : "";
+  const activeFilters = !!(query || category || onlySaved || inStock || sort);
+  function filterPath(changes: Record<string, string> = {}) {
+    const params = new URLSearchParams();
+    const values = {
+      q: query,
+      category,
+      saved: onlySaved ? "1" : "",
+      stock: inStock ? "1" : "",
+      sort,
+      ...changes,
+    };
+    for (const [key, value] of Object.entries(values)) {
+      if (value) params.set(key, value);
+    }
+    return params.size ? `?${params}` : "";
+  }
+  const results = browseCatalog(items, {
+    query,
+    category,
+    inStock,
+    sort,
+  }).filter((product) => !onlySaved || saved.includes(product.id));
 
   return (
     <div className="market">
@@ -450,6 +482,11 @@ export function Store({
         </div>
       </nav>
       <main className="wrap market-main" ref={main} tabIndex={-1}>
+        {preview && (
+          <p className="market-demo-note">
+            Bản demo dùng ảnh và thông tin sản phẩm mẫu.
+          </p>
+        )}
         {pathname === "/" ? (
           <>
             <Slider href={href} />
@@ -522,7 +559,7 @@ export function Store({
           <>
             <div className="page-intro">
               <h1>{onlySaved ? "Đồ đã lưu" : "Danh mục đồ cũ"}</h1>
-              <p>
+              <p role="status">
                 {query ? `Kết quả cho “${query}” · ` : ""}
                 {results.length} sản phẩm
               </p>
@@ -531,35 +568,71 @@ export function Store({
               {["", ...categories].map((name) => (
                 <a
                   key={name}
-                  href={href(catalogPath(query, name))}
-                  aria-current={
-                    !onlySaved && name === category ? "true" : undefined
-                  }
+                  href={href("/san-pham" + filterPath({ category: name }))}
+                  aria-current={name === category ? "true" : undefined}
                 >
                   {name || "Tất cả"}
                 </a>
               ))}
               <a
-                href={href("/san-pham?saved=1")}
+                href={href(
+                  "/san-pham" + filterPath({ saved: onlySaved ? "" : "1" }),
+                )}
                 aria-current={onlySaved ? "true" : undefined}
               >
                 Đồ đã lưu
               </a>
-              {(query || category || onlySaved) && (
-                <a href={href("/san-pham")}>Xóa bộ lọc</a>
-              )}
+              {activeFilters && <a href={href("/san-pham")}>Xóa bộ lọc</a>}
             </div>
-            <ProductGrid items={results} href={href} />
+            <div className="market-filter-bar">
+              <label>
+                <input
+                  type="checkbox"
+                  checked={inStock}
+                  onChange={(event) =>
+                    location.assign(
+                      href(
+                        "/san-pham" +
+                          filterPath({
+                            stock: event.target.checked ? "1" : "",
+                          }),
+                      ),
+                    )
+                  }
+                />
+                Chỉ hiện món còn hàng
+              </label>
+              <label>
+                Sắp xếp
+                <select
+                  value={sort}
+                  onChange={(event) =>
+                    location.assign(
+                      href(
+                        "/san-pham" + filterPath({ sort: event.target.value }),
+                      ),
+                    )
+                  }
+                >
+                  <option value="">Mặc định</option>
+                  <option value="price-asc">Giá thấp đến cao</option>
+                  <option value="price-desc">Giá cao đến thấp</option>
+                </select>
+              </label>
+            </div>
+            <ProductGrid items={results} href={href} filters={filterPath()} />
             {!results.length && (
               <p className="notice" role="status">
-                Không tìm thấy sản phẩm phù hợp.
+                {onlySaved
+                  ? "Không có món đã lưu phù hợp."
+                  : "Không tìm thấy sản phẩm phù hợp."}
               </p>
             )}
           </>
         ) : item ? (
           <>
-            <a className="market-back" href={href("/san-pham")}>
-              <ArrowLeft size={18} /> Danh mục
+            <a className="market-back" href={href("/san-pham" + filterPath())}>
+              <ArrowLeft size={18} /> Quay lại danh mục
             </a>
             <ProductDetails
               key={item.id}
