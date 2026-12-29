@@ -2,12 +2,15 @@
 @source "./Home.tsx";
 @import "@fontsource-variable/roboto/index.css";
 :root {
+  color-scheme: only light;
+  background: #fff;
   --ink: #102e55;
   --blue: #075db9;
   --navy: #073571;
-  --orange: #dc4306;
+  --orange: #bd3606;
   --edge: #dae4ef;
   scroll-padding-top: 65px;
+  scroll-padding-bottom: 1rem;
 }
 body {
   font:
@@ -41,8 +44,10 @@ button:hover {
 button:focus-visible,
 a:focus-visible,
 select:focus-visible,
-input:focus-visible {
-  outline: 3px solid #38bdf8;
+input:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #1056b2;
+  box-shadow: 0 0 0 2px white;
   outline-offset: 2px;
 }
 svg {
@@ -234,7 +239,7 @@ em {
   border-radius: 8px;
 }
 .cta {
-  background: linear-gradient(#f45a12, #df3c03);
+  background: var(--orange);
   color: white;
   font-size: 19px;
   box-shadow: 0 4px 10px #b7481328;
@@ -639,7 +644,6 @@ dialog input {
   .submenu {
     position: static;
   }
-  .hot span,
   .strip a {
     display: none;
   }
@@ -746,9 +750,6 @@ dialog input {
   .intro p {
     max-width: 100%;
     margin-bottom: 16px;
-  }
-  .intro .outlineBtn {
-    display: none;
   }
   .cta {
     min-height: 46px;
@@ -889,4 +890,13 @@ dialog input {
   .marks {
     font-size: 15px;
   }
+}
+
+@media (max-width: 760px) {
+  :root {
+    scroll-padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+}
+.lookup input::placeholder {
+  color: #546b86;
 }

@@ -106,6 +106,9 @@ export function Home({ preview }: { preview?: Product[] }) {
   const [item, setItem] = useState<Product>();
   const [mobile, setMobile] = useState(false);
   const [drop, setDrop] = useState(false);
+  const lookup = useRef<HTMLFormElement>(null);
+  const navToggle = useRef<HTMLButtonElement>(null);
+  const serviceToggle = useRef<HTMLButtonElement>(null);
   const [filter, setFilter] = useState({ query: "", category: "" });
   async function load() {
     try {
@@ -211,6 +214,8 @@ export function Home({ preview }: { preview?: Product[] }) {
           </a>
           <form
             className="lookup"
+            ref={lookup}
+            role="search"
             onSubmit={(e) => {
               e.preventDefault();
               const data = new FormData(e.currentTarget);
@@ -247,7 +252,14 @@ export function Home({ preview }: { preview?: Product[] }) {
       </header>
       <nav
         onKeyDown={(e) => {
-          if (e.key === "Escape") collapse();
+          if (e.key !== "Escape") return;
+          if (drop) {
+            setDrop(false);
+            serviceToggle.current?.focus();
+          } else if (mobile) {
+            setMobile(false);
+            navToggle.current?.focus();
+          }
         }}
         onBlur={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget)) collapse();
@@ -256,12 +268,15 @@ export function Home({ preview }: { preview?: Product[] }) {
         <div className="bound">
           <button
             className="hamb"
+            ref={navToggle}
+            aria-controls="site-navigation"
             aria-expanded={mobile}
             onClick={() => setMobile(!mobile)}
           >
             {mobile ? <X /> : <Menu />} Danh mục
           </button>
           <div
+            id="site-navigation"
             className={"links " + (mobile ? "opened" : "")}
             onClick={(e) => {
               if (!(e.target as HTMLElement).closest(".trigger")) collapse();
@@ -275,6 +290,7 @@ export function Home({ preview }: { preview?: Product[] }) {
             <div className="relative">
               <button
                 className="trigger"
+                ref={serviceToggle}
                 aria-expanded={drop}
                 onClick={() => setDrop(!drop)}
               >
@@ -406,7 +422,8 @@ export function Home({ preview }: { preview?: Product[] }) {
                   className="text-blue-700"
                   onClick={() => {
                     setFilter({ query: "", category: "" });
-                    document.querySelector<HTMLFormElement>(".lookup")?.reset();
+                    lookup.current?.reset();
+                    lookup.current?.querySelector("input")?.focus();
                   }}
                 >
                   Xóa bộ lọc <X size={16} />
@@ -416,9 +433,9 @@ export function Home({ preview }: { preview?: Product[] }) {
             {failed ? (
               <button onClick={load}>Không tải được sản phẩm. Thử lại</button>
             ) : !items ? (
-              <p>Đang tải sản phẩm…</p>
+              <p role="status">Đang tải sản phẩm…</p>
             ) : !visible.length ? (
-              <p>Không tìm thấy sản phẩm phù hợp.</p>
+              <p role="status">Không tìm thấy sản phẩm phù hợp.</p>
             ) : (
               <div className="cards goods">
                 {visible.map((p) => {
