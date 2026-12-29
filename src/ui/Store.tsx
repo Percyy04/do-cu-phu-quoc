@@ -10,6 +10,7 @@ import { HeroSlider } from "./components/HeroSlider.tsx";
 import { StoreFooter } from "./components/StoreFooter.tsx";
 import { FloatingWidgets } from "./FloatingWidgets.tsx";
 import { useSaved } from "./hooks/useSaved.ts";
+import { useScrollReveal } from "./hooks/useScrollReveal.ts";
 import { useStoreSeo } from "./hooks/useStoreSeo.ts";
 import { ArticleDetailPage, BlogListPage } from "./pages/BlogPage.tsx";
 import { HomePage } from "./pages/HomePage.tsx";
@@ -88,6 +89,7 @@ export function Store({
   }, [preview]);
 
   useStoreSeo({ brand, pathname, selected, item, article });
+  useScrollReveal(main, pathname);
 
   const unavailable =
     status !== "ready" && (pathname === "/san-pham" || !!productRoute);
