@@ -15,6 +15,7 @@ import {
   Store,
 } from "lucide-react";
 import {
+  productCategories,
   stock,
   workflow,
   search,
@@ -285,7 +286,7 @@ export function Admin({ brand }: { brand: string }) {
                             {p.name}
                           </button>
                         </td>
-                        <td>{p.category}</td>
+                        <td>{productCategories(p).join(", ")}</td>
                         <td>{money(p.price)}</td>
                         <td>
                           <span data-state={stock.indexOf(p.status)}>
@@ -317,7 +318,11 @@ export function Admin({ brand }: { brand: string }) {
                         <tr key={c}>
                           <td>{c}</td>
                           <td>
-                            {products.filter((p) => p.category === c).length}
+                            {
+                              products.filter((p) =>
+                                productCategories(p).includes(c),
+                              ).length
+                            }
                           </td>
                           <td>
                             <div>

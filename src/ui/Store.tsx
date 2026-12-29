@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { browseCatalog, type Product } from "../domain/catalog.ts";
+import {
+  browseCatalog,
+  productCategories,
+  type Product,
+} from "../domain/catalog.ts";
 import { articles } from "./articles.ts";
 import { CartPage } from "./CartPage.tsx";
 import { HeroSlider } from "./components/HeroSlider.tsx";
@@ -42,7 +46,9 @@ export function Store({
   const articleRoute = /^\/bai-viet\/([^/]+)$/.exec(pathname);
   const query = route.searchParams.get("q") ?? "";
   const category = route.searchParams.get("category") ?? "";
-  const categories = [...new Set(items.map((product) => product.category))];
+  const categories = [
+    ...new Set(items.flatMap((product) => productCategories(product))),
+  ];
 
   const item = productRoute
     ? items.find((product) => encodeURIComponent(product.id) === productRoute[1])

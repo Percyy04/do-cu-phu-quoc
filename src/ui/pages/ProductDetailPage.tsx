@@ -11,7 +11,7 @@ import {
   X,
   ZoomIn,
 } from "lucide-react";
-import type { Product } from "../../domain/catalog.ts";
+import { productCategories, type Product } from "../../domain/catalog.ts";
 import { ProductGrid } from "../components/ProductGrid.tsx";
 import { address, displayPhone, telephone, zalo } from "../contact.ts";
 import { InquiryForm } from "../InquiryForm.tsx";
@@ -61,19 +61,21 @@ export function ProductDetailPage({
     ? selectedImage
     : item.images[0];
 
+  const itemCats = productCategories(item);
+
   const related = allItems
     .filter(
       (candidate) =>
         candidate.id !== item.id &&
         candidate.status !== "Ẩn" &&
-        candidate.category === item.category,
+        productCategories(candidate).some((c) => itemCats.includes(c)),
     )
     .concat(
       allItems.filter(
         (candidate) =>
           candidate.id !== item.id &&
           candidate.status !== "Ẩn" &&
-          candidate.category !== item.category,
+          !productCategories(candidate).some((c) => itemCats.includes(c)),
       ),
     )
     .slice(0, 4);
@@ -185,7 +187,7 @@ export function ProductDetailPage({
             <h3>Thông tin &amp; Cam kết sản phẩm</h3>
             <ul>
               <li>
-                <b>Danh mục:</b> {item.category}
+                <b>Danh mục:</b> {itemCats.join(", ")}
               </li>
               <li>
                 <b>Tình trạng / Độ mới:</b> {item.condition} ({item.status})
@@ -271,14 +273,20 @@ export function ProductDetailPage({
           <div className="bt-pdp-meta">
             <span>
               Danh mục:{" "}
-              <a
-                href={href(categoryTarget)}
-                onClick={(event) =>
-                  onRouteClick(onNavigate, categoryTarget, event)
-                }
-              >
-                {item.category}
-              </a>
+              {itemCats.map((cat, idx) => {
+                const target = catalogPath("", cat);
+                return (
+                  <span key={cat}>
+                    <a
+                      href={href(target)}
+                      onClick={(event) => onRouteClick(onNavigate, target, event)}
+                    >
+                      {cat}
+                    </a>
+                    {idx < itemCats.length - 1 ? ", " : ""}
+                  </span>
+                );
+              })}
             </span>
             <span>Khu vực: {item.location}</span>
           </div>

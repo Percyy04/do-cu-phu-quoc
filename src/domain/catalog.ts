@@ -4,10 +4,18 @@ export interface Product {
   id: string;
   name: string;
   category: string;
+  categories?: string[];
   price: number;
   condition: string;
   location: string;
   description: string;
+}
+
+export function productCategories(
+  item: Pick<Product, "category" | "categories">,
+) {
+  const list = item.categories?.length ? item.categories : [item.category];
+  return [...new Set(list.filter(Boolean))];
 }
 function normalize(value: string) {
   return value
@@ -24,9 +32,10 @@ export function search(
 ) {
   const terms = normalize(query).split(/\s+/);
   return items.filter((item) => {
-    const text = normalize([item.name, item.category, item.location].join(" "));
+    const cats = productCategories(item);
+    const text = normalize([item.name, ...cats, item.location].join(" "));
     return (
-      (!category || item.category === category) &&
+      (!category || cats.includes(category)) &&
       terms.every((term) => text.includes(term))
     );
   });

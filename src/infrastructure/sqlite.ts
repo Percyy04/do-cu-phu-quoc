@@ -1,6 +1,10 @@
 import { DatabaseSync } from "node:sqlite";
 import type { Repository } from "../application/manage.ts";
-import type { Product, Lead } from "../domain/catalog.ts";
+import {
+  productCategories,
+  type Product,
+  type Lead,
+} from "../domain/catalog.ts";
 import { products } from "./catalog.ts";
 
 export function connect(
@@ -84,10 +88,14 @@ export function connect(
         if (previous)
           db.prepare("DELETE FROM categories WHERE name=?").run(previous);
         if (next) db.prepare("INSERT INTO categories VALUES (?)").run(next);
-        if (previous && next)
-          db.prepare(
-            "UPDATE products SET data=json_set(data,'$.category',?) WHERE json_extract(data,'$.category')=?",
-          ).run(next, previous);
+        if (previous && next) {
+          for (const p of list()) {
+            const cats = productCategories(p);
+            if (!cats.includes(previous)) continue;
+            const updated = [...new Set(cats.map((c) => (c === previous ? next : c)))];
+            save({ ...p, category: updated[0], categories: updated });
+          }
+        }
       }),
     follow: (id, { status, note }) =>
       !!db

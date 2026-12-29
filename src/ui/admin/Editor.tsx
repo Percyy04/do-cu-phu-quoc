@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, type FormEvent } from "react";
 import { X, Upload, Star, Trash2 } from "lucide-react";
 import {
+  productCategories,
   stock,
   workflow,
   type Product,
@@ -28,6 +29,13 @@ export function Editor({
   const item = edit.kind === "product" ? edit.item : undefined;
   const lead = edit.kind === "lead" ? edit.lead : undefined;
   const [images, setImages] = useState(item?.images ?? []);
+  const [selectedCategories, setSelectedCategories] = useState<string[]>(() =>
+    item
+      ? productCategories(item)
+      : categories.length
+        ? [categories[0]]
+        : [],
+  );
   const [priceText, setPriceText] = useState(() =>
     formatPriceInput(item?.price),
   );
@@ -65,6 +73,8 @@ export function Editor({
       else if (lead) await call("/requests/" + lead.id, "PUT", data);
       else {
         if (!images.length) throw Error("Cần ít nhất một ảnh.");
+        if (!selectedCategories.length)
+          throw Error("Chọn ít nhất một danh mục.");
         const numericPrice = parsePriceInput(priceText);
         if (!Number.isFinite(numericPrice) || numericPrice < 0 || numericPrice > 1e12) {
           throw Error("Giá bán không hợp lệ.");
@@ -74,6 +84,8 @@ export function Editor({
           item ? "PUT" : "POST",
           {
             ...data,
+            category: selectedCategories[0],
+            categories: selectedCategories,
             images,
             price: numericPrice,
             condition: data.condition + "%",
@@ -150,15 +162,31 @@ export function Editor({
                 defaultValue={item?.name}
               />
             </label>
+            <fieldset className="cat-picker">
+              <legend>Danh mục (có thể chọn nhiều)</legend>
+              <div className="cat-picker-list">
+                {categories.map((c) => {
+                  const checked = selectedCategories.includes(c);
+                  return (
+                    <label key={c} data-checked={checked}>
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() =>
+                          setSelectedCategories((current) =>
+                            current.includes(c)
+                              ? current.filter((x) => x !== c)
+                              : [...current, c],
+                          )
+                        }
+                      />
+                      <span>{c}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
             <div className="pair">
-              <label>
-                Danh mục
-                <select required name="category" defaultValue={item?.category}>
-                  {categories.map((c) => (
-                    <option key={c}>{c}</option>
-                  ))}
-                </select>
-              </label>
               <label>
                 Trạng thái
                 <select name="status" defaultValue={item?.status}>

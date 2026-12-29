@@ -79,3 +79,17 @@ test("Price input formats thousands with dots and parses cleanly", () => {
   assert.equal(parsePriceInput("0"), 0);
   assert.ok(Number.isNaN(parsePriceInput("")));
 });
+
+test("Product can belong to multiple categories in search and catalog browse", () => {
+  const multi = [
+    {
+      ...products[0],
+      id: "multi-freezer",
+      category: "Tủ đông - Tủ mát cũ",
+      categories: ["Tủ đông - Tủ mát cũ", "Đồ quán ăn & Nhà hàng"],
+    },
+  ];
+  assert.equal(search(multi, "", "Tủ đông - Tủ mát cũ").length, 1);
+  assert.equal(search(multi, "", "Đồ quán ăn & Nhà hàng").length, 1);
+  assert.equal(search(multi, "", "Máy lạnh cũ").length, 0);
+});

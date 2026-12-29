@@ -1,5 +1,6 @@
 import { z } from "zod";
 import {
+  productCategories,
   stock,
   workflow,
   type Product,
@@ -9,7 +10,8 @@ import {
 const label = z.string().trim().min(1).max(70);
 const item = z.object({
   name: label,
-  category: label,
+  category: label.optional(),
+  categories: z.array(label).min(1).max(10).optional(),
   location: label,
   price: z.number().int().min(0).max(1e12),
   description: z.string().trim().max(2000),
@@ -49,14 +51,29 @@ export function manage(repo: Repository) {
     save(input: unknown, id?: string) {
       if (id) existing(id);
       const data = item.parse(input);
-      if (!repo.categories().includes(data.category))
-        throw new Invalid("Chọn danh mục hiện có.");
+      const cats = [
+        ...new Set(
+          data.categories?.length
+            ? data.categories
+            : data.category
+              ? [data.category]
+              : [],
+        ),
+      ];
+      const existingCats = repo.categories();
+      if (!cats.length || cats.some((c) => !existingCats.includes(c)))
+        throw new Invalid("Chọn ít nhất một danh mục hiện có.");
       if (
         data.images.some((url) => !repo.hasImage(url)) ||
         new Set(data.images).size !== data.images.length
       )
         throw new Invalid("Ảnh không hợp lệ hoặc trùng lặp.");
-      repo.save({ ...data, id: id ?? crypto.randomUUID() });
+      repo.save({
+        ...data,
+        category: cats[0],
+        categories: cats,
+        id: id ?? crypto.randomUUID(),
+      });
     },
     remove(id: string) {
       existing(id);
@@ -78,7 +95,10 @@ export function manage(repo: Repository) {
         )
       )
         throw new Invalid("Danh mục đã tồn tại.");
-      if (!next && repo.list().some((p) => p.category === previous))
+      if (
+        !next &&
+        repo.list().some((p) => productCategories(p).includes(previous))
+      )
         throw new Invalid("Chuyển sản phẩm sang danh mục khác trước khi xóa.");
       repo.category(previous, next);
     },

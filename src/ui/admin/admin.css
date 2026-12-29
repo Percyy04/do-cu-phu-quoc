@@ -442,3 +442,44 @@
 .editor h2 {
   padding-right: 30px;
 }
+
+.editor .cat-picker {
+  border: 0;
+  padding: 0;
+  margin: 12px 0;
+}
+.editor .cat-picker legend {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.editor .cat-picker-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.editor .cat-picker-list label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 6px 10px;
+  border: 1px solid #cbd8d1;
+  border-radius: 6px;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  background: #fff;
+}
+.editor .cat-picker-list label[data-checked="true"] {
+  border-color: #038018;
+  background: #edf8ef;
+  color: #025c11;
+  font-weight: 700;
+}
+.editor .cat-picker-list input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: #038018;
+}
