@@ -1,6 +1,9 @@
 import { createRoot } from "react-dom/client";
-import { Home } from "./src/ui/home/Home.tsx";
+import { Store } from "./src/ui/Store.tsx";
+import { brand } from "./src/ui/brand.ts";
 import { products } from "./src/infrastructure/catalog.ts";
+import "./src/ui/style.css";
+
 createRoot(document.getElementById("root")!).render(
-  <Home preview={products} />,
+  <Store brand={brand} preview={products} />,
 );

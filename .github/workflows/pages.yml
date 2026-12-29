@@ -29,12 +29,12 @@ jobs:
       - run: npm run standalone
       - run: |
           mkdir pages
-          cp dist/Dien-lanh-Dao-Ngoc.html pages/index.html
+          cp dist/Do-cu-Phu-Quoc.html pages/index.html
           touch pages/.nojekyll
       - uses: actions/upload-artifact@v4
         with:
-          name: dien-lanh-demo-html
-          path: dist/Dien-lanh-Dao-Ngoc.html
+          name: do-cu-phu-quoc-demo-html
+          path: dist/Do-cu-Phu-Quoc.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: pages

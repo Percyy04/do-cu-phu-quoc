@@ -10,11 +10,7 @@ const { output } = await build({
 let js = output.find((o) => o.type === "chunk").code;
 let css = output.find((o) => o.fileName.endsWith("css")).source;
 for (const file of [
-  "tip0.webp",
-  "tip1.webp",
-  "tip2.webp",
-  "tip3.webp",
-  "repair.webp",
+  "banner.webp",
   "fridge.webp",
   "washer.webp",
   "tv.webp",
@@ -39,4 +35,4 @@ const html = readFileSync("index.html", "utf8").replace(
     "</script>",
 );
 mkdirSync("dist", { recursive: true });
-writeFileSync("dist/Dien-lanh-Dao-Ngoc.html", html);
+writeFileSync("dist/Do-cu-Phu-Quoc.html", html);

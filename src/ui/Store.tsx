@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowRight,
   Search,
@@ -23,7 +23,33 @@ const benefits = [
   [Handshake, "Giá cả rõ ràng", "Thỏa thuận trước giao dịch"],
 ] as const;
 
-export function Store({ items, brand }: { items: Product[]; brand: string }) {
+export function Store({
+  brand,
+  preview,
+}: {
+  brand: string;
+  preview?: Product[];
+}) {
+  const [items, setItems] = useState(preview ?? []);
+  const [loadStatus, setLoadStatus] = useState<"loading" | "ready" | "error">(
+    preview ? "ready" : "loading",
+  );
+  async function load() {
+    try {
+      const response = await fetch("/api/products", { cache: "no-store" });
+      if (!response.ok) throw new Error("Catalog unavailable");
+      setItems(await response.json());
+      setLoadStatus("ready");
+    } catch {
+      setLoadStatus("error");
+    }
+  }
+  useEffect(() => {
+    if (preview) return;
+    void load();
+    window.addEventListener("focus", load);
+    return () => window.removeEventListener("focus", load);
+  }, [preview]);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
   const [saved, setSaved] = useState<string[]>(() =>
@@ -56,8 +82,8 @@ export function Store({ items, brand }: { items: Product[]; brand: string }) {
   };
   return (
     <>
-      <header className="wrap">
-        <a className="brand" href="/">
+      <header id="top" className="wrap">
+        <a className="brand" href="#top">
           <RefreshCw strokeWidth={3} />
           {brand}
         </a>
@@ -100,7 +126,7 @@ export function Store({ items, brand }: { items: Product[]; brand: string }) {
       </header>
       <nav>
         <div className="wrap">
-          <a href="/">
+          <a href="#top">
             <House size={18} />
             Trang chủ
           </a>
@@ -131,16 +157,26 @@ export function Store({ items, brand }: { items: Product[]; brand: string }) {
       <main className="wrap">
         <section className="hero">
           <div>
-            <b>MUA BÁN ĐỒ CŨ TẠI PHÚ QUỐC</b>
+            <b>
+              <MapPin size={16} /> PHÚ QUỐC
+            </b>
             <h1>
-              Đồ cũ chất lượng
+              Mua bán đồ cũ
               <br />
-              Giá tốt trên đảo
+              tại Phú Quốc
             </h1>
-            <p>Từ điện lạnh, gia dụng đến nội thất cho ngôi nhà bạn.</p>
-            <button className="primary" onClick={() => showCatalog()}>
-              Xem sản phẩm <ArrowRight size={19} />
-            </button>
+            <p>
+              Tìm đồ nội thất, điện máy và gia dụng đã qua sử dụng. Có đồ cần
+              thanh lý? Gửi thông tin để cửa hàng định giá.
+            </p>
+            <div className="hero-actions">
+              <button className="primary" onClick={() => showCatalog()}>
+                Xem đồ đang bán <ArrowRight size={19} />
+              </button>
+              <button className="secondary" onClick={sell}>
+                Bán đồ cũ
+              </button>
+            </div>
           </div>
         </section>
         <section className="benefits">
@@ -161,7 +197,7 @@ export function Store({ items, brand }: { items: Product[]; brand: string }) {
                 ? "Đồ đã lưu"
                 : query
                   ? "Kết quả tìm kiếm"
-                  : "Sản phẩm mới về"}
+                  : "Đồ cũ đang bán"}
             </h2>
             <div className="filters">
               {["", ...categories].map((c) => (
@@ -203,7 +239,13 @@ export function Store({ items, brand }: { items: Product[]; brand: string }) {
               </article>
             ))}
           </div>
-          {!visible.length && (
+          {loadStatus === "loading" && <p role="status">Đang tải danh mục…</p>}
+          {loadStatus === "error" && (
+            <p role="status">
+              Không tải được danh mục. <button onClick={load}>Thử lại</button>
+            </p>
+          )}
+          {loadStatus === "ready" && !visible.length && (
             <p>
               {favorites
                 ? "Bạn chưa lưu sản phẩm nào."
@@ -231,9 +273,15 @@ export function Store({ items, brand }: { items: Product[]; brand: string }) {
           </details>
         </section>
       </main>
-      <footer>{brand} · Bản thử nghiệm với dữ liệu mẫu</footer>
+      <footer>
+        {brand} {preview ? " · Bản xem thử với dữ liệu mẫu" : ""}
+      </footer>
       {dialog !== undefined && (
-        <InquiryDialog item={dialog} close={() => setDialog(undefined)} />
+        <InquiryDialog
+          item={dialog}
+          preview={!!preview}
+          close={() => setDialog(undefined)}
+        />
       )}
     </>
   );

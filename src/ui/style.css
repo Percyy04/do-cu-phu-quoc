@@ -521,3 +521,32 @@ button:disabled {
   cursor: wait;
   opacity: 0.7;
 }
+
+.hero b,
+.hero-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.hero p {
+  max-width: min(100%, 395px);
+}
+.hero .secondary {
+  color: #056737;
+  background: white;
+  padding: 11px 20px;
+  min-height: 44px;
+  border: 1px solid #056737;
+  border-radius: 7px;
+}
+@media (max-width: 760px) {
+  .hero .primary,
+  .hero .secondary {
+    font-size: 13px;
+    padding-inline: 10px;
+  }
+  .hero .primary {
+    min-height: 44px;
+  }
+}

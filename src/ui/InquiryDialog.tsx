@@ -7,9 +7,11 @@ export function money(value: number) {
 export function InquiryDialog({
   item,
   close,
+  preview = false,
 }: {
   item: Product | null;
   close: () => void;
+  preview?: boolean;
 }) {
   const [photo, setPhoto] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -21,6 +23,7 @@ export function InquiryDialog({
   }, []);
   async function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (preview) return;
     const data = new FormData(event.currentTarget);
     setStatus("pending");
     try {
@@ -86,19 +89,23 @@ export function InquiryDialog({
                 Cho biết món đồ, tình trạng và khu vực để cửa hàng liên hệ định
                 giá.
               </p>
-              <label>
-                Thông tin đồ cần bán
-                <textarea
-                  name="details"
-                  required
-                  maxLength={600}
-                  placeholder="Ví dụ, tủ lạnh 180 lít còn chạy tốt ở An Thới"
-                />
-              </label>
+              {!preview && (
+                <label>
+                  Thông tin đồ cần bán
+                  <textarea
+                    name="details"
+                    required
+                    maxLength={600}
+                    placeholder="Ví dụ, tủ lạnh 180 lít còn chạy tốt ở An Thới"
+                  />
+                </label>
+              )}
             </>
           )}
           {item && item.status !== "Còn hàng" ? (
             <strong>{item.status}</strong>
+          ) : preview ? (
+            <p>Bản xem thử. Chức năng gửi yêu cầu cần kết nối máy chủ.</p>
           ) : (
             <>
               <label>
