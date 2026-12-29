@@ -77,9 +77,9 @@ export const serviceCards = [
     ],
   },
   {
-    title: "Thu Mua & Bán Nội Thất Cũ",
+    title: "Thu Mua & Bán Nội Thất, Bàn Ghế Cũ",
     image: "/chair.webp",
-    path: "/san-pham?category=" + encodeURIComponent("Nội thất"),
+    path: "/san-pham?category=" + encodeURIComponent("Bàn ghế & Sofa cũ"),
     summary:
       "Bàn ghế gỗ, sofa, giường tủ, quầy kệ gia đình, quán ăn, quán cà phê và homestay tại Phú Quốc.",
     points: [
@@ -122,22 +122,46 @@ export const priceGuideRows = [
     buyRange: "Hỗ trợ tháo dỡ gọn gàng tại chỗ",
   },
   {
+    category: "Tủ đông - Tủ mát cũ",
+    item: "Tủ đông Sanaky, Alaska, tủ mát trưng bày quán ăn",
+    sellRange: "2.800.000 ₫ – 5.500.000 ₫",
+    buyRange: "Thu mua tận quán, thanh toán 1 lần",
+  },
+  {
     category: "Đồ gia dụng",
     item: "Bếp từ, lò vi sóng, quạt, đồ dùng phòng trọ & gia đình",
     sellRange: "300.000 ₫ – 1.800.000 ₫",
     buyRange: "Mua lẻ hoặc gom trọn bộ phòng",
   },
   {
-    category: "Nội thất",
-    item: "Sofa, bàn ăn, giường tủ, bàn ghế quán ăn / homestay",
+    category: "Bàn ghế & Sofa cũ",
+    item: "Sofa, bàn ăn, bàn ghế quán ăn / cà phê / homestay",
     sellRange: "500.000 ₫ – 3.500.000 ₫",
     buyRange: "Báo giá nhanh khi gửi ảnh Zalo",
+  },
+  {
+    category: "Giường - Tủ quần áo cũ",
+    item: "Giường gỗ, tủ quần áo 2–3 cánh, kệ tivi gia đình",
+    sellRange: "1.000.000 ₫ – 3.200.000 ₫",
+    buyRange: "Hỗ trợ tháo lắp, vận chuyển tận nhà",
   },
   {
     category: "Tivi & Điện tử",
     item: "Smart TV 32–55 inch, loa và thiết bị gia đình",
     sellRange: "1.500.000 ₫ – 4.500.000 ₫",
     buyRange: "Kiểm tra thực tế, thanh toán ngay",
+  },
+  {
+    category: "Đồ quán ăn & Nhà hàng",
+    item: "Bàn ghế inox, bếp công nghiệp, quầy kệ thanh lý",
+    sellRange: "Theo lô hoặc bán lẻ từng món",
+    buyRange: "Khảo sát trong ngày, gom trọn gói",
+  },
+  {
+    category: "Đồ khách sạn & Homestay",
+    item: "Tủ lạnh mini, giường nệm, nội thất phòng nghỉ",
+    sellRange: "Từ 800.000 ₫ / món trở lên",
+    buyRange: "Thu mua trọn gói toàn bộ phòng",
   },
 ] as const;
 

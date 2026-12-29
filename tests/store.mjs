@@ -9,7 +9,7 @@ test("Vietnamese search folds accents and respects category", () => {
     search(products, "TU lanh duong dong", "Tủ lạnh cũ")[0].id,
     "fridge",
   );
-  assert.equal(search(products, "tu lanh", "Nội thất").length, 0);
+  assert.equal(search(products, "tu lanh", "Bàn ghế & Sofa cũ").length, 0);
 });
 const buy = { phone: "0900000000", product: "chair", details: "" };
 test("accept purchase and collection requests", () => {
@@ -45,12 +45,16 @@ test("Catalog combines search, availability and price order without changing sto
     [
       "chair",
       "home-appliance",
+      "wardrobe-wood",
+      "homestay-combo",
       "table-set",
       "washer-toshiba",
       "fridge",
+      "restaurant-set",
       "fridge-aqua",
       "tv",
       "washer",
+      "freezer-sanaky",
       "sample-ac",
       "ac-panasonic",
     ],
@@ -59,7 +63,7 @@ test("Catalog combines search, availability and price order without changing sto
     browseCatalog(items, { ...filters, query: "tu lanh", inStock: false }).map(
       ({ id }) => id,
     ),
-    ["reserved", "fridge", "fridge-aqua"],
+    ["homestay-combo", "reserved", "fridge", "fridge-aqua"],
   );
   assert.equal(items[0].id, "reserved");
 });

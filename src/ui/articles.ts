@@ -489,8 +489,8 @@ export const articles: readonly Article[] = [
       ],
     ],
     action: [
-      "Xem nội thất & đồ gia dụng cũ",
-      "/san-pham?category=" + encodeURIComponent("Nội thất"),
+      "Xem bàn ghế & nội thất cũ",
+      "/san-pham?category=" + encodeURIComponent("Bàn ghế & Sofa cũ"),
     ],
     relatedSlugs: [
       "bang-gia-ban-va-thu-mua-do-cu-phu-quoc",
