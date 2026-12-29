@@ -44,4 +44,16 @@ export const products: Product[] = [
     location: "Dương Đông",
     description: "Màn hình 4K, kèm điều khiển và chân đế. Không có giá treo.",
   },
+  {
+    id: "sample-ac",
+    name: "Máy lạnh Daikin Inverter 1 HP",
+    images: ["/ac.svg"],
+    price: 4250000,
+    category: "Điện lạnh",
+    condition: "95%",
+    status: "Còn hàng",
+    description:
+      "Máy treo tường, phù hợp phòng dưới 15 m². Giá chưa gồm vật tư lắp đặt.",
+    location: "Dương Đông",
+  },
 ];

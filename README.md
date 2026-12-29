@@ -1,6 +1,10 @@
-# Đồ cũ Phú Quốc
+# Điện lạnh Đảo Ngọc · Phú Quốc
 
-Bản thử nghiệm cửa hàng thu mua và bán lại tại Phú Quốc. Người mua chọn món để yêu cầu gọi lại. Người bán gửi mô tả để hẹn định giá. Không có thanh toán hoặc đăng tin công khai.
+Trang chủ React + Tailwind tại / giới thiệu dịch vụ tại nhà, báo giá tham khảo và hàng thanh lý. Mục tiêu là liên hệ trực tiếp qua điện thoại hoặc Zalo. Chạy `npm run standalone` để tạo dist/Dien-lanh-Dao-Ngoc.html chứa ảnh, phông chữ và dữ liệu mẫu, không cần máy chủ. Bản React tại / đọc sản phẩm còn hàng từ SQLite, bỏ qua ghế sofa mẫu. Máy lạnh minh họa chỉ được thêm khi khởi tạo kho mới.
+
+Thay thông tin mẫu trong src/ui/home/content.ts, Home.tsx và index.html trước khi công khai, gồm số điện thoại, liên kết, địa chỉ, giá tham chiếu và cam kết dịch vụ. Ảnh thợ và bài viết là ảnh minh họa AI.
+
+Cửa hàng thu mua và bán lại tại /do-cu. Người mua chọn món để yêu cầu gọi lại. Người bán gửi mô tả để hẹn định giá. Không có thanh toán hoặc đăng tin công khai.
 
 ## Chạy dự án
 

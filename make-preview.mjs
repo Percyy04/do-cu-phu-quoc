@@ -1,0 +1,42 @@
+import { build } from "vite";
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+const { output } = await build({
+  build: {
+    write: false,
+    assetsInlineLimit: 1e7,
+    rolldownOptions: { input: "standalone.tsx" },
+  },
+});
+let js = output.find((o) => o.type === "chunk").code;
+let css = output.find((o) => o.fileName.endsWith("css")).source;
+for (const file of [
+  "tip0.webp",
+  "tip1.webp",
+  "tip2.webp",
+  "tip3.webp",
+  "repair.webp",
+  "fridge.webp",
+  "washer.webp",
+  "tv.webp",
+  "ac.svg",
+  "chair.webp",
+]) {
+  const data =
+    "data:image/" +
+    (file.endsWith("webp") ? "webp" : "svg+xml") +
+    ";base64," +
+    readFileSync("public/" + file, "base64");
+  js = js.replaceAll("/" + file, data);
+  css = css.replaceAll("/" + file, data);
+}
+const html = readFileSync("index.html", "utf8").replace(
+  '<script type="module" src="/src/main.tsx"></script>',
+  () =>
+    "<style>" +
+    css +
+    '</style><script type="module">' +
+    js.replaceAll("</script", "<\\/script") +
+    "</script>",
+);
+mkdirSync("dist", { recursive: true });
+writeFileSync("dist/Dien-lanh-Dao-Ngoc.html", html);
