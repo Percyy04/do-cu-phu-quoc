@@ -50,9 +50,6 @@
 .market-nav button {
   min-height: 48px;
 }
-.market-nav a:first-child {
-  background: none;
-}
 .market-nav a[aria-current],
 .market-nav a:hover {
   background: #29684c;
@@ -566,6 +563,7 @@
 }
 .market-nav .category-links a {
   padding-inline: 14px;
+  color: var(--ink);
 }
 .market-nav .category-links a:hover {
   background: var(--mint);
@@ -574,6 +572,9 @@
 .market-nav :focus-visible {
   outline-offset: -3px;
   outline-color: #ffe48c;
+}
+.market-nav .category-links a:focus-visible {
+  outline-color: #1056b2;
 }
 .market-articles {
   display: grid;

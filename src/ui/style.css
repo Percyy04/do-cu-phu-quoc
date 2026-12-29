@@ -109,7 +109,6 @@ nav a,
 nav button {
   padding: 13px 25px;
 }
-nav a:first-child,
 nav a:hover,
 nav button:hover {
   background: #00652b;
