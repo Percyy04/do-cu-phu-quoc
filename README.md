@@ -40,3 +40,15 @@ Sao lưu DB_PATH khi dừng máy chủ trước lần nâng cấp đầu. Ứng 
 2. Nếu có nhiều nhân viên, bổ sung tài khoản cá nhân, phân quyền và phân công xử lý yêu cầu.
 3. Trước khi mở cho khách, cấu hình HTTPS, giới hạn theo IP sau proxy tin cậy, sao lưu và kiểm thử khôi phục SQLite. Chốt thời hạn lưu số điện thoại, quy trình xóa và thông báo quyền riêng tư.
 4. Thêm URL sản phẩm, metadata, sitemap và nội dung địa phương đã kiểm chứng. Gỡ noindex sau khi thay toàn bộ ảnh minh họa AI và dữ liệu mẫu. Kiểm thử lại trên điện thoại.
+
+## Kỹ năng phát triển
+
+Các kỹ năng nằm trong `.agents/skills/` và chỉ dùng khi phát triển. Xem [AGENTS.md](AGENTS.md) để biết cách áp dụng. Bản sao kèm giấy phép từ các phiên bản sau.
+
+| Kỹ năng | Nguồn | Giấy phép |
+| --- | --- | --- |
+| Ponytail | [dietrichgebert/ponytail](https://github.com/dietrichgebert/ponytail/tree/c01848810e995f356b91dfcf5d1d24fa8c5dda67/skills/ponytail) | MIT |
+| Impeccable | [pbakaus/impeccable](https://github.com/pbakaus/impeccable/tree/627cccb231eb9d83bd38ef8bcdbbae0fca7d3048/.agents/skills/impeccable) | Apache-2.0 |
+| UI UX Pro Max | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/336a501bafa5d34c3d91f39b45d35636d410252b/.claude/skills/ui-ux-pro-max) | MIT |
+
+Impeccable có thể tải engine và kiểm tra checksum ở lần chạy đầu. UI UX Pro Max cần Python 3.
