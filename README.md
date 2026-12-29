@@ -54,3 +54,22 @@ Các kỹ năng nằm trong `.agents/skills/` và chỉ dùng khi phát triển.
 | UI UX Pro Max | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/336a501bafa5d34c3d91f39b45d35636d410252b/.claude/skills/ui-ux-pro-max) | MIT |
 
 Impeccable có thể tải engine và kiểm tra checksum ở lần chạy đầu. UI UX Pro Max cần Python 3.
+
+## Chạy với kho SQLite riêng
+
+Tạo thư mục dữ liệu nằm ngoài `dist/`. `DB_PATH` trỏ tới file SQLite trong thư mục đó. Khi muốn khởi tạo kho trống, đặt `SEED_SAMPLE_PRODUCTS=false` trước lần đầu tiên mở file. Tùy chọn này không xóa sản phẩm hoặc yêu cầu đã có. Danh mục mặc định vẫn được tạo để có thể thêm sản phẩm ngay.
+
+```bash
+mkdir -p data
+export DB_PATH="$PWD/data/marketplace.db"
+export SEED_SAMPLE_PRODUCTS=false
+read -rs -p "Mật khẩu quản trị: " ADMIN_PASSWORD
+export ADMIN_PASSWORD
+npm ci
+npm run build
+npm start
+```
+
+Mở `http://localhost:3000` và `http://localhost:3000/admin`. Mật khẩu cần ít nhất 12 ký tự. Dùng `/healthz` để kiểm tra tiến trình. Khi sao lưu để chuyển máy hoặc migration, dừng máy chủ rồi sao chép file SQLite. File này chứa số điện thoại, yêu cầu, sản phẩm và ảnh đã tải lên, nên lưu riêng khỏi Git.
+
+Ở môi trường production, ứng dụng yêu cầu đường dẫn tuyệt đối cho `DB_PATH` và mật khẩu quản trị. Dùng ổ đĩa bền vững và đặt ứng dụng sau HTTPS. Chỉ dùng `TRUST_PROXY=1` khi có đúng một proxy tin cậy trước ứng dụng và cổng Node.js không truy cập trực tiếp từ Internet.

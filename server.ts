@@ -1,6 +1,27 @@
 import express from "express";
+import { isAbsolute } from "node:path";
 import { createApi } from "./src/infrastructure/api.ts";
+const production = process.env.NODE_ENV === "production";
+if (production) {
+  if (!process.env.DB_PATH || !isAbsolute(process.env.DB_PATH)) {
+    throw new Error(
+      "DB_PATH must be an absolute file path on a persistent disk in production.",
+    );
+  }
+  if ((process.env.ADMIN_PASSWORD?.length ?? 0) < 12) {
+    throw new Error(
+      "Set a private ADMIN_PASSWORD with at least 12 characters.",
+    );
+  }
+}
+
 const app = createApi();
+if (process.env.TRUST_PROXY === "1") app.set("trust proxy", 1);
+app.get("/healthz", (_, res) => res.sendStatus(200));
+app.use("/admin", (_, res, next) => {
+  res.set("Cache-Control", "no-store");
+  next();
+});
 app.get("/do-cu", (req, res) => {
   const query = req.originalUrl.indexOf("?");
   res.redirect(

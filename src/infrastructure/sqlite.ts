@@ -3,7 +3,11 @@ import type { Repository } from "../application/manage.ts";
 import type { Product, Lead } from "../domain/catalog.ts";
 import { products } from "./catalog.ts";
 
-export function connect(path: string) {
+export function connect(
+  path: string,
+  seedProducts = process.env.SEED_SAMPLE_PRODUCTS !== "false" &&
+    process.env.NODE_ENV !== "production",
+) {
   const db = new DatabaseSync(path);
   function atomic(fn: () => void) {
     db.exec("BEGIN IMMEDIATE");
@@ -33,7 +37,7 @@ export function connect(path: string) {
         db.prepare("INSERT OR IGNORE INTO categories VALUES (?)").run(
           p.category,
         );
-        save(p);
+        if (seedProducts) save(p);
       }
       db.exec("PRAGMA user_version=1");
     }

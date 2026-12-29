@@ -133,3 +133,24 @@ test("Existing requests survive upgrade and reopening", async (t) => {
     false,
   );
 });
+
+test("Production catalog starts empty and retains real requests", async (t) => {
+  const { connect } = await import("../src/infrastructure/sqlite.ts");
+  const { mkdtempSync, rmSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const directory = mkdtempSync(join(tmpdir(), "pq-production-"));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const path = join(directory, "marketplace.db");
+  const first = connect(path, false);
+  assert.deepEqual(first.repo.list(), []);
+  assert.ok(first.repo.categories().length > 0);
+  first.inbox.save({
+    phone: "0900000000",
+    product: null,
+    details: "Bàn gỗ ở An Thới",
+  });
+  const reopened = connect(path, false);
+  assert.deepEqual(reopened.repo.list(), []);
+  assert.equal(reopened.repo.requests()[0].details, "Bàn gỗ ở An Thới");
+});

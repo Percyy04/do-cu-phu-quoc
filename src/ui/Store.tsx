@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { search, type Product } from "../domain/catalog.ts";
 import { InquiryForm, money } from "./InquiryForm.tsx";
-import { map, phone, telephone, zalo } from "./contact.ts";
+import { address, map, phone, telephone, zalo } from "./contact.ts";
 import "./storefront.css";
 
 const navigation = [
@@ -339,7 +339,7 @@ export function Store({
         <div className="wrap">
           <a href={map}>
             <MapPin size={15} />
-            Phú Quốc · Xem vị trí
+            {address}
           </a>
           <a href={telephone}>
             <Phone size={15} />
@@ -558,7 +558,7 @@ export function Store({
               </section>
               <section className="market-panel">
                 <h2>Vị trí tại Phú Quốc</h2>
-                <p>Mở vị trí cửa hàng bằng ghim Google Maps.</p>
+                <p>{address}</p>
                 <a className="primary" href={map}>
                   <MapPin size={18} /> Mở Google Maps
                 </a>
@@ -594,7 +594,7 @@ export function Store({
           <a href={zalo}>Zalo</a>
           <a href={map}>
             <MapPin size={17} />
-            Xem vị trí tại Phú Quốc
+            {address}
           </a>
           {preview && <small>Bản demo với dữ liệu mẫu</small>}
         </div>
