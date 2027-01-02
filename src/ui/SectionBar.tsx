@@ -3,21 +3,22 @@ import { ChevronRight } from "lucide-react";
 
 export function SectionBar({
   title,
+  level = 2,
   id,
-  as: Heading = "h2",
   icon,
   moreHref,
   moreLabel = "Xem tất cả",
   onMoreClick,
 }: {
   title: string;
+  level?: 1 | 2;
   id?: string;
-  as?: "h1" | "h2";
   icon?: ReactNode;
   moreHref?: string;
   moreLabel?: string;
   onMoreClick?: () => void;
 }) {
+  const Heading = level === 1 ? "h1" : "h2";
   return (
     <div className="bt-section-bar">
       <Heading id={id} className="bt-section-ribbon">

@@ -27,7 +27,8 @@ export const articles: readonly Article[] = [
     image: "/tip3.webp",
     imageAlt: "Bảng giá bán và thu mua đồ cũ tại Phú Quốc mới nhất 2026",
     date: "28/12/2026",
-    title: "Bảng giá bán & thu mua đồ cũ Phú Quốc 2026 (Máy lạnh, Tủ lạnh, Máy giặt)",
+    title:
+      "Bảng giá bán & thu mua đồ cũ Phú Quốc 2026 (Máy lạnh, Tủ lạnh, Máy giặt)",
     summary:
       "Cập nhật bảng giá đồ cũ Phú Quốc 2026: khung giá bán thanh lý và giá thu mua máy lạnh, tủ lạnh, máy giặt, đồ gia dụng tận nơi tại Dương Đông, An Thới.",
     sections: [
@@ -87,48 +88,29 @@ export const articles: readonly Article[] = [
     category: "Thu mua",
     keyword: "thu mua máy lạnh cũ Phú Quốc",
     image: "/repair.webp",
-    imageAlt: "Dịch vụ thu mua máy lạnh cũ Phú Quốc tận nơi giá cao",
+    imageAlt: "Ảnh minh họa máy lạnh",
     date: "26/12/2026",
-    title: "Thu mua máy lạnh cũ Phú Quốc tận nhà – Tháo dỡ gọn, báo giá nhanh",
+    title: "Thu mua máy lạnh cũ Phú Quốc: cần gửi ảnh gì?",
     summary:
-      "Cần bán thanh lý điều hòa? Dịch vụ thu mua máy lạnh cũ Phú Quốc tận nơi tại Dương Đông, An Thới, Bãi Trường. Hỗ trợ tháo lắp gọn gàng, thanh toán liền tay.",
+      "Gửi ảnh dàn nóng, dàn lạnh, tem model, tình trạng hoạt động và khu vực qua Zalo 0982631746 để cửa hàng trao đổi về giá và hẹn xem.",
     sections: [
       {
-        heading: "Nhận thu mua những dòng máy lạnh cũ nào tại Phú Quốc?",
-        body: "Thu mua đồ cũ Trần Thảo nhận mua hầu hết các dòng máy lạnh dân dụng và thương mại đang sử dụng tại hộ gia đình, nhà nghỉ, khách sạn và văn phòng trên đảo Phú Quốc:",
-        bullets: [
-          "Máy lạnh treo tường 1HP, 1.5HP, 2HP dòng Inverter và Mono (Daikin, Panasonic, LG, Samsung, Aqua, Toshiba, Casper)",
-          "Máy lạnh tủ đứng, máy lạnh âm trần quán cà phê, nhà hàng trả mặt bằng",
-          "Máy lạnh còn chạy tốt, máy dư công suất cần đổi máy mới hoặc máy hư nhẹ cần thanh lý",
-        ],
+        heading: "Cần chụp những gì khi bán máy lạnh cũ?",
+        body: "Chụp toàn bộ dàn lạnh và dàn nóng, tem model nếu tiếp cận an toàn, cùng ảnh remote và phần trầy hoặc hỏng nhìn thấy được. Ghi rõ máy còn làm lạnh hay đang báo lỗi.",
       },
       {
-        heading: "Quy trình thu mua máy lạnh cũ tận nơi trong ngày",
-        body: "Khách hàng tại Phú Quốc không cần tự tìm thợ tháo máy trước — đội ngũ của cửa hàng sẽ trực tiếp xử lý trọn gói:",
-        bullets: [
-          "Bước 1: Chụp ảnh dàn lạnh, dàn nóng và tem công suất gửi qua Zalo 0982.631.746",
-          "Bước 2: Nhận khung giá thu mua minh bạch theo hãng và tình trạng máy",
-          "Bước 3: Hẹn giờ đến tận nhà kiểm tra, khóa gas, tháo dỡ an toàn không làm bẩn tường",
-          "Bước 4: Thanh toán 100% tiền mặt hoặc chuyển khoản ngay trước khi vận chuyển đi",
-        ],
+        heading: "Giá máy lạnh cũ phụ thuộc vào gì?",
+        body: "Cửa hàng xem hãng, model, độ lạnh, tình trạng dàn nóng và dàn lạnh, cùng điều kiện tháo dỡ. Thông tin qua ảnh giúp trao đổi ban đầu. Giá cuối cùng được thống nhất sau khi kiểm tra.",
       },
       {
-        heading: "Khu vực hỗ trợ thu mua máy lạnh cũ tại Phú Quốc",
-        body: "Chúng tôi có mặt nhanh trong ngày tại Phường Dương Đông, Phường An Thới, Cây Thông Ngoài, Cửa Lấp, Bãi Trường, Hàm Ninh, Cửa Cạn và Gành Dầu. Với khách sạn hoặc nhà trọ thanh lý từ 3 bộ trở lên, cửa hàng ưu tiên lịch tháo dỡ linh hoạt cả cuối tuần.",
-      },
-      {
-        heading: "Mẹo để bán máy lạnh cũ tại Phú Quốc được giá tốt hơn",
-        body: "Trước khi hẹn thợ qua xem, bạn nên giữ lại remote zin, bật cho máy chạy thử vài phút để kiểm tra độ lạnh và không tự ý cắt ống đồng nếu chưa cần thiết. Máy còn đủ dàn nóng – dàn lạnh đồng bộ luôn được định giá cao nhất.",
+        heading: "Cách hẹn xem tại Phú Quốc",
+        body: "Gửi thông tin qua Zalo kèm khu vực và vị trí đặt dàn nóng. Nếu máy lắp trên cao, báo trước để hai bên thống nhất cách kiểm tra và tháo dỡ. Không cần tự tháo máy trước khi hỏi.",
       },
     ],
     faqs: [
       [
-        "Máy lạnh bị xì gas hoặc không lạnh nữa cửa hàng có thu mua không?",
-        "Có. Cửa hàng vẫn thu mua máy lạnh lỗi nhẹ hoặc xì gas tùy tình trạng bo mạch và máy nén (block).",
-      ],
-      [
-        "Cửa hàng có tự tháo máy lạnh trên lầu cao không?",
-        "Có, cửa hàng tự lo phần tháo dỡ và vận chuyển. Bạn chỉ cần báo trước vị trí dàn nóng để thợ chuẩn bị thang và đồ nghề phù hợp.",
+        "Máy lạnh đang báo lỗi có thể gửi hỏi giá không?",
+        "Có thể gửi ảnh và mã lỗi để cửa hàng xem tình trạng. Việc nhận mua và giá cụ thể phụ thuộc kết quả kiểm tra.",
       ],
     ],
     action: ["Gửi yêu cầu thu mua máy lạnh", "/thu-mua"],
@@ -143,44 +125,29 @@ export const articles: readonly Article[] = [
     category: "Thu mua",
     keyword: "thu mua tủ lạnh cũ Phú Quốc",
     image: "/fridge.webp",
-    imageAlt: "Thu mua tủ lạnh cũ Phú Quốc giá tốt tại nhà",
+    imageAlt: "Ảnh minh họa tủ lạnh",
     date: "24/12/2026",
-    title: "Thu mua tủ lạnh cũ Phú Quốc tận nơi – Mua cả tủ đông, tủ mát quán ăn",
+    title: "Thu mua tủ lạnh cũ Phú Quốc: cách hẹn xem và định giá",
     summary:
-      "Dịch vụ thu mua tủ lạnh cũ Phú Quốc tận nhà, mua lại tủ lạnh gia đình, tủ đông, tủ mát trưng bày quán ăn. Báo giá nhanh qua Zalo, tự lo vận chuyển.",
+      "Gửi ảnh mặt ngoài, bên trong và tem dung tích của tủ, kèm tình trạng làm lạnh và khu vực tại Phú Quốc. Cửa hàng xem thông tin để trao đổi và hẹn kiểm tra.",
     sections: [
       {
-        heading: "Các loại tủ lạnh, tủ đông, tủ mát được thu mua tại Phú Quốc",
-        body: "Người dân chuyển nhà, đổi tủ dung tích lớn hơn hoặc quán ăn sang mặt bằng tại Phú Quốc có thể thanh lý nhanh các dòng tủ sau:",
-        bullets: [
-          "Tủ lạnh mini 90L – 120L dùng cho phòng trọ, homestay, khách sạn",
-          "Tủ lạnh gia đình 2 cánh 150L – 350L (Panasonic, Aqua, Toshiba, Samsung, Sharp, LG)",
-          "Tủ lạnh Side-by-Side, tủ ngăn đá dưới đời mới Inverter",
-          "Tủ đông 1 ngăn / 2 ngăn (Sanaky, Alaska, Darling) và tủ mát cánh kính quán nước, tạp hóa",
-        ],
+        heading: "Chụp ảnh tủ lạnh trước khi gửi",
+        body: "Chụp mặt trước, bên trong, gioăng cửa và tem có model hoặc dung tích. Nếu thiếu khay, rạn ngăn kéo hoặc có vết gỉ, chụp riêng chi tiết đó.",
       },
       {
-        heading: "Vì sao dân Phú Quốc ưu tiên gọi cửa hàng thu mua tận nhà?",
-        body: "Tủ lạnh và tủ đông khá cồng kềnh, khó tự chở bằng xe máy. Khi gọi Thu mua đồ cũ Trần Thảo, bạn không phải tốn tiền thuê xe ba gác hay lo khiêng vác nặng nhọc — cửa hàng kiểm tra xong là tự bốc xếp và thanh toán dứt điểm tại chỗ.",
+        heading: "Mô tả tình trạng hoạt động",
+        body: "Cho biết tủ còn làm lạnh hay đã ngừng sử dụng, ngăn nào gặp vấn đề và từng sửa chữa chưa nếu bạn biết. Tủ đông hoặc tủ mát cũng có thể gửi thông tin để hỏi.",
       },
       {
-        heading: "Cách chụp ảnh gửi Zalo để được định giá chính xác nhất",
-        body: "Để tránh chênh lệch giá khi nhân viên qua xem thực tế, bạn nên gửi kèm 3 thông tin ngắn gọn:",
-        bullets: [
-          "Ảnh mặt trước tủ và ảnh mở cửa bên trong (khay kính, ngăn đá, gioăng cao su)",
-          "Ảnh tem thông số dán bên hông hoặc trong ngăn mát (ghi dung tích lít và model)",
-          "Tình trạng thực tế: tủ đang cắm điện lạnh bình thường hay để kho lâu ngày",
-        ],
+        heading: "Hẹn kiểm tra và thống nhất vận chuyển",
+        body: "Gửi khu vực tại Phú Quốc và lưu ý về lối lấy hàng hoặc tầng lầu. Hỏi trước về việc bốc xếp, phí phát sinh và cách giao nhận. Hai bên thống nhất giá sau khi xem tình trạng thực tế.",
       },
     ],
     faqs: [
       [
-        "Tôi ở An Thới hoặc Gành Dầu có được thu mua tủ lạnh tận nơi không?",
-        "Có. Cửa hàng phục vụ toàn đảo Phú Quốc, chỉ cần gửi ảnh và vị trí qua Zalo để hẹn khung giờ thuận tiện.",
-      ],
-      [
-        "Tủ lạnh mất một khay nhựa bên trong có bán lại được không?",
-        "Vẫn thu mua bình thường, cửa hàng chỉ trừ nhẹ phần phụ kiện thiếu theo đúng thực tế.",
+        "Tủ lạnh thiếu một khay có hỏi thu mua được không?",
+        "Bạn có thể gửi ảnh và nói rõ khay nào bị thiếu. Cửa hàng kiểm tra tình trạng tổng thể trước khi xác nhận có nhận mua hay không.",
       ],
     ],
     action: ["Gửi thông tin tủ lạnh cần bán", "/thu-mua"],
@@ -195,44 +162,29 @@ export const articles: readonly Article[] = [
     category: "Thu mua",
     keyword: "thu mua máy giặt cũ Phú Quốc",
     image: "/washer.webp",
-    imageAlt: "Thu mua máy giặt cũ Phú Quốc cửa trước và cửa trên tận nhà",
+    imageAlt: "Ảnh minh họa máy giặt cửa trước",
     date: "22/12/2026",
-    title: "Thu mua máy giặt cũ Phú Quốc tận nhà – Cửa trước, cửa trên giá hợp lý",
+    title: "Thu mua máy giặt cũ Phú Quốc: thông tin cần chuẩn bị",
     summary:
-      "Cần thanh lý máy giặt cũ tại Phú Quốc? Thu mua đồ cũ Trần Thảo nhận mua máy giặt cửa trên, cửa trước 7kg–12kg tận nơi, tháo ống gọn gàng, thanh toán ngay.",
+      "Gửi ảnh máy giặt, tem model hoặc khối lượng giặt, tình trạng cấp xả nước và chế độ vắt. Kèm khu vực và thông tin vị trí đặt máy để hẹn xem.",
     sections: [
       {
-        heading: "Nhận thu mua máy giặt cũ gia đình và tiệm giặt ủi Phú Quốc",
-        body: "Tại Phú Quốc, nhu cầu nâng cấp từ máy giặt cửa trên sang máy giặt cửa trước Inverter hoặc thanh lý máy phòng trọ rất phổ biến. Cửa hàng nhận thu mua đa dạng các dòng máy:",
-        bullets: [
-          "Máy giặt cửa trên (lồng đứng) 7kg – 11kg của Toshiba, Aqua, Sanyo, Panasonic, Sharp",
-          "Máy giặt cửa trước (lồng ngang) Inverter 8kg – 12kg của LG, Electrolux, Samsung",
-          "Máy sấy quần áo thông hơi, ngưng tụ của gia đình và homestay",
-        ],
+        heading: "Máy giặt cần chụp những góc nào?",
+        body: "Chụp máy từ bên ngoài, bảng điều khiển, lồng giặt và tem model. Cho biết máy cửa trên hay cửa trước, còn ống cấp nước và ống xả hay không.",
       },
       {
-        heading: "Kiểm tra gì khi định giá máy giặt cũ?",
-        body: "Khi đến tận nhà kiểm tra tại Dương Đông hay các xã lân cận, cửa hàng đánh giá công khai dựa trên 4 điểm chính để hai bên dễ thống nhất:",
-        bullets: [
-          "Bo mạch và phím bấm còn nhạy, không báo lỗi cấp/xả nước",
-          "Chế độ vắt chạy êm, lồng giặt không rung lắc mạnh hay kêu bạc đạn lớn",
-          "Vỏ ngoài và chân đế chưa bị mục gỉ nặng do ẩm hoặc hơi muối biển",
-          "Còn đầy đủ ống cấp nước và ống xả kèm theo máy",
-        ],
+        heading: "Tình trạng nào ảnh hưởng đến giá?",
+        body: "Nêu rõ máy có báo lỗi, không xả nước, rung mạnh khi vắt hoặc rỉ vỏ không. Khối lượng giặt, phụ kiện và tình trạng thực tế đều là thông tin cần khi định giá.",
       },
       {
-        heading: "Gửi ảnh báo giá nhanh – Dọn máy sạch sẽ trong 1 lần hẹn",
-        body: "Bạn chỉ cần gửi ảnh máy giặt và khu vực ở Phú Quốc qua mục Thu mua trên website hoặc Zalo 0982.631.746. Sau khi chốt giá, nhân viên sẽ khóa van nước, tháo ống gọn gàng và thanh toán ngay tại nhà.",
+        heading: "Trao đổi lịch kiểm tra và cách lấy đồ",
+        body: "Gửi ảnh và khu vực qua Zalo 0982631746. Báo trước nếu máy ở trên lầu hoặc không dễ tiếp cận van nước. Hai bên thống nhất giá và phương án tháo, vận chuyển sau khi kiểm tra.",
       },
     ],
     faqs: [
       [
-        "Máy giặt cũ bị rỉ nhẹ phần chân vỏ có thu mua không?",
-        "Có. Do khí hậu biển Phú Quốc nên vỏ máy hay bị ố nhẹ, miễn lồng giặt và bo mạch còn tốt cửa hàng vẫn thu mua giá hợp lý.",
-      ],
-      [
-        "Có đổi máy giặt cũ lấy máy giặt dung tích lớn hơn không?",
-        "Có. Bạn có thể chọn mẫu đang bán tại cửa hàng rồi bù phần chênh lệch sau khi định giá máy cũ.",
+        "Máy giặt bị rỉ vỏ có gửi hỏi giá được không?",
+        "Bạn có thể gửi ảnh phần rỉ cùng mô tả máy còn chạy được hay không. Cửa hàng xem tình trạng rồi trao đổi nếu có thể thu mua.",
       ],
     ],
     action: ["Gửi ảnh máy giặt cần thanh lý", "/thu-mua"],
@@ -249,7 +201,8 @@ export const articles: readonly Article[] = [
     image: "/banner.webp",
     imageAlt: "Thanh lý đồ cũ trọn gói quán ăn nhà hàng homestay tại Phú Quốc",
     date: "20/12/2026",
-    title: "Thanh lý đồ cũ quán ăn, nhà hàng, homestay Phú Quốc trọn gói trong ngày",
+    title:
+      "Thanh lý đồ cũ quán ăn, nhà hàng, homestay Phú Quốc trọn gói trong ngày",
     summary:
       "Cần trả mặt bằng nhanh? Dịch vụ thanh lý đồ cũ quán ăn, khách sạn, homestay tại Phú Quốc thu mua trọn gói bàn ghế, tủ đông, máy lạnh, đồ bếp — thanh toán 1 lần.",
     sections: [
@@ -300,7 +253,8 @@ export const articles: readonly Article[] = [
     image: "/tip0.webp",
     imageAlt: "Kinh nghiệm kiểm tra khi mua tủ lạnh cũ tại Phú Quốc",
     date: "18/12/2026",
-    title: "Kinh nghiệm mua tủ lạnh cũ Phú Quốc bền đẹp: 5 điểm nhất định phải kiểm tra",
+    title:
+      "Kinh nghiệm mua tủ lạnh cũ Phú Quốc bền đẹp: 5 điểm nhất định phải kiểm tra",
     summary:
       "Muốn mua tủ lạnh cũ Phú Quốc tiết kiệm mà vẫn dùng bền nhiều năm? Xem ngay checklist 5 bước kiểm tra gioăng cửa, độ lạnh, block máy và cách vận chuyển chuẩn.",
     sections: [
@@ -353,7 +307,8 @@ export const articles: readonly Article[] = [
     image: "/tip1.webp",
     imageAlt: "Tư vấn mua máy lạnh cũ Phú Quốc chọn Inverter hay máy thường",
     date: "15/12/2026",
-    title: "Mua máy lạnh cũ Phú Quốc: Nên chọn Inverter hay máy thường để tiết kiệm điện?",
+    title:
+      "Mua máy lạnh cũ Phú Quốc: Nên chọn Inverter hay máy thường để tiết kiệm điện?",
     summary:
       "So sánh máy lạnh cũ Inverter và máy thường khi mua tại Phú Quốc. Cách chọn đúng công suất 1HP, 1.5HP theo diện tích phòng và mẹo kiểm tra trước khi lắp.",
     sections: [
@@ -406,16 +361,19 @@ export const articles: readonly Article[] = [
     image: "/washer.webp",
     imageAlt: "Hướng dẫn mua máy giặt cũ Phú Quốc cho gia đình và phòng trọ",
     date: "12/12/2026",
-    title: "Mua máy giặt cũ Phú Quốc cho gia đình & phòng trọ: Chọn cửa trên hay cửa trước?",
+    title:
+      "Mua máy giặt cũ Phú Quốc cho gia đình & phòng trọ: Chọn cửa trên hay cửa trước?",
     summary:
       "Hướng dẫn chọn mua máy giặt cũ Phú Quốc phù hợp ngân sách: so sánh máy cửa trên gọn rẻ và máy cửa trước Inverter vắt khô, kèm mẹo kiểm tra lồng giặt.",
     sections: [
       {
-        heading: "Phòng trọ & ngân sách tiết kiệm: Chọn máy giặt cửa trên 7kg–8kg",
+        heading:
+          "Phòng trọ & ngân sách tiết kiệm: Chọn máy giặt cửa trên 7kg–8kg",
         body: "Với người đi làm hoặc sinh viên thuê trọ tại Dương Đông, An Thới, máy giặt cửa trên (Toshiba, Aqua, Sharp) giá chỉ khoảng 1.800.000 ₫ – 2.400.000 ₫ là lựa chọn tối ưu: kích thước gọn, ít kén chỗ đặt, dễ thêm đồ giữa chừng và phụ tùng thay thế sẵn.",
       },
       {
-        heading: "Gia đình 3–5 người & mùa mưa Phú Quốc: Chọn máy cửa trước Inverter",
+        heading:
+          "Gia đình 3–5 người & mùa mưa Phú Quốc: Chọn máy cửa trước Inverter",
         body: "Mùa mưa Phú Quốc độ ẩm cao khiến quần áo lâu khô. Máy giặt cửa trước 8.5kg – 10kg (LG, Electrolux, Samsung) có tốc độ vắt cao giúp đồ ráo nước nhanh hơn hẳn, giặt sạch và ít làm xoắn rách quần áo.",
       },
       {
@@ -454,14 +412,16 @@ export const articles: readonly Article[] = [
     category: "Kinh nghiệm mua",
     keyword: "mua đồ gia dụng nội thất cũ Phú Quốc",
     image: "/tip2.webp",
-    imageAlt: "Cách chọn mua đồ gia dụng và nội thất cũ chất lượng tại Phú Quốc",
+    imageAlt:
+      "Cách chọn mua đồ gia dụng và nội thất cũ chất lượng tại Phú Quốc",
     date: "08/12/2026",
     title: "Cách chọn mua đồ gia dụng, nội thất cũ Phú Quốc bền đẹp, vừa nhà",
     summary:
       "Bí quyết mua đồ gia dụng và nội thất cũ Phú Quốc (bàn ghế gỗ, sofa, bếp từ, kệ tủ) vừa không gian, khung chắc chắn và tối ưu chi phí vận chuyển.",
     sections: [
       {
-        heading: "Đo kích thước phòng và lối đi trước khi chọn bàn ghế, sofa cũ",
+        heading:
+          "Đo kích thước phòng và lối đi trước khi chọn bàn ghế, sofa cũ",
         body: "Nhiều khách mua bàn ăn hoặc sofa cũ về nhưng lại bị vướng cửa phòng trọ hoặc cầu thang hẹp. Hãy đo trước chiều rộng cửa ra vào, hành lang và chừa khoảng kéo ghế tối thiểu 60–70 cm để sinh hoạt thoải mái.",
       },
       {
@@ -474,7 +434,8 @@ export const articles: readonly Article[] = [
         ],
       },
       {
-        heading: "Kiểm tra đồ gia dụng điện (bếp từ, lò vi sóng, TV) trước khi chốt",
+        heading:
+          "Kiểm tra đồ gia dụng điện (bếp từ, lò vi sóng, TV) trước khi chốt",
         body: "Luôn cắm điện thử trực tiếp tại cửa hàng: bếp từ phải nhận nồi nhanh và quạt tản nhiệt chạy đều; Smart TV kiểm tra kỹ màn hình không bị sọc kẻ, điểm chết và thử bắt Wi-Fi vào YouTube mượt mà.",
       },
     ],
@@ -503,9 +464,11 @@ export const articles: readonly Article[] = [
     category: "Bảo quản",
     keyword: "bảo quản đồ điện lạnh Phú Quốc",
     image: "/tip3.webp",
-    imageAlt: "Cách bảo quản máy lạnh tủ lạnh máy giặt cũ tại vùng biển Phú Quốc",
+    imageAlt:
+      "Cách bảo quản máy lạnh tủ lạnh máy giặt cũ tại vùng biển Phú Quốc",
     date: "03/12/2026",
-    title: "Cách bảo quản máy lạnh, tủ lạnh, máy giặt cũ bền lâu tại vùng biển Phú Quốc",
+    title:
+      "Cách bảo quản máy lạnh, tủ lạnh, máy giặt cũ bền lâu tại vùng biển Phú Quốc",
     summary:
       "Khí hậu biển Phú Quốc nhiều hơi muối dễ làm rỉ vỏ và ăn mòn dàn lạnh. Áp dụng 4 mẹo bảo quản đơn giản giúp đồ điện lạnh cũ chạy êm, tiết kiệm điện nhiều năm.",
     sections: [

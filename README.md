@@ -1,4 +1,4 @@
-# Đồ cũ Phú Quốc
+# Thu mua đồ cũ Trần Thảo
 
 Trang chủ ở `/`. Catalog ở `/san-pham`, chi tiết ở `/san-pham/:id`, thu mua ở `/thu-mua` và thông tin liên hệ ở `/lien-he`. Đường dẫn cũ `/do-cu` chuyển đến catalog. Khách có thể yêu cầu gọi lại hoặc gửi thông tin để cửa hàng định giá. Quản trị xử lý yêu cầu tại `/admin`.
 
@@ -108,3 +108,17 @@ npm run deploy
 Xem 50 yêu cầu gần nhất trên production bằng `npm run inbox:remote`. Chạy thử cục bộ với `npm run db:migrate:local` rồi `npm run dev:cf`.
 
 > Trước khi triển khai tự động qua GitHub Actions (`.github/workflows/deploy-cloudflare.yml`), thêm `CLOUDFLARE_API_TOKEN` và `CLOUDFLARE_ACCOUNT_ID` vào Repository Secrets rồi bỏ comment phần `push` trong file workflow.
+
+## SEO cho tên miền chính thức (Node SSR)
+
+`npm run build` tạo bản trình duyệt trong `dist/` và bản render máy chủ trong `dist-server/`. Triển khai cả hai cùng máy chủ Node và thư mục dữ liệu SQLite bền vững. GitHub Pages tiếp tục dùng bản HTML demo từ `npm run standalone` và luôn giữ `noindex`.
+
+Trước khi mở index, duyệt tên, địa chỉ, giờ mở cửa, chính sách và ảnh trên bản thật. Dùng sản phẩm thật và ẩn các SKU mẫu nếu cơ sở dữ liệu cũ còn chứa chúng. Sau đó đặt các biến môi trường production:
+
+- `SITE_URL` là origin HTTPS chính thức, không có thư mục con hay query.
+- `SEO_INDEXABLE=true` chỉ sau khi duyệt dữ liệu. Nếu còn sản phẩm mẫu hiển thị, toàn bộ cửa hàng vẫn `noindex`.
+- `SEO_APPROVED_ARTICLES` chứa các slug đã duyệt, phân cách bằng dấu phẩy. Để trống nếu chưa duyệt. Chỉ những bài này được đưa vào sitemap. Kiểm tra nội dung, ngày xuất bản và quyền sử dụng ảnh trước khi duyệt.
+
+Kiểm tra HTML của `/thu-mua`, danh mục, chi tiết và bài viết khi tắt JavaScript. Kiểm tra `/robots.txt` và `/sitemap.xml`, rồi gửi sitemap vào Search Console của tên miền chính thức. URL có bộ lọc, giỏ hàng và trang quản trị không nằm trong sitemap.
+
+Bản có máy chủ phát sự kiện `storefront:action` với `action` và `context` cho lượt bấm Zalo và yêu cầu đã lưu thành công. Tích hợp bộ đo khi có tài khoản analytics. Sự kiện không chứa số điện thoại, nội dung biểu mẫu hoặc URL có query. Lượt bấm Zalo khác với cuộc trò chuyện đã bắt đầu. Sau khi mở index, dùng 28 ngày đầu để đo lượt hiển thị, click, yêu cầu và hiệu năng mobile làm mốc.

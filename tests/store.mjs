@@ -93,3 +93,47 @@ test("Product can belong to multiple categories in search and catalog browse", (
   assert.equal(search(multi, "", "Đồ quán ăn & Nhà hàng").length, 1);
   assert.equal(search(multi, "", "Máy lạnh cũ").length, 0);
 });
+
+test("SEO distinguishes public URLs, filters and reviewed articles", async () => {
+  const { pageSeo } = await import("../src/ui/seo.ts");
+  const { articles } = await import("../src/ui/articles.ts");
+  const { storeUrl } = await import("../src/ui/storeRoutes.ts");
+  const config = {
+    origin: "https://example.com",
+    enabled: true,
+    approvedArticles: [],
+    sampleIds: [products[0].id],
+  };
+  const catalog = pageSeo(storeUrl("/san-pham?q=tủ"), config);
+  assert.equal(catalog.canonical, "https://example.com/san-pham");
+  assert.equal(catalog.indexable, false);
+  assert.equal(pageSeo(storeUrl("/thu-mua"), config).indexable, true);
+  assert.equal(pageSeo(storeUrl("/gio-hang"), config).indexable, false);
+  assert.equal(pageSeo(storeUrl("/san-pham/missing"), config).status, 404);
+  const article = articles[0];
+  const articleUrl = storeUrl("/bai-viet/" + article.slug);
+  assert.equal(
+    pageSeo(articleUrl, config, undefined, article).indexable,
+    false,
+  );
+  const reviewed = pageSeo(
+    articleUrl,
+    { ...config, approvedArticles: [article.slug] },
+    undefined,
+    article,
+  );
+  assert.equal(reviewed.indexable, true);
+  assert.ok(
+    reviewed.schema["@graph"].some((entry) => entry["@type"] === "Article"),
+  );
+  assert.ok(
+    reviewed.schema["@graph"].every((entry) => entry["@type"] !== "FAQPage"),
+  );
+  const sample = products[0];
+  const productUrl = storeUrl("/san-pham/" + sample.id);
+  assert.equal(pageSeo(productUrl, config, sample).indexable, false);
+  const live = pageSeo(productUrl, { ...config, sampleIds: [] }, sample);
+  assert.ok(
+    live.schema["@graph"].some((entry) => entry["@type"] === "Product"),
+  );
+});

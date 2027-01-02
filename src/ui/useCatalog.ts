@@ -3,10 +3,10 @@ import type { Product } from "../domain/catalog.ts";
 
 type Catalog = { items: Product[]; status: "ready" | "loading" | "error" };
 
-export function useCatalog(preview?: Product[]) {
+export function useCatalog(preview?: Product[], initial?: Product[]) {
   const [catalog, setCatalog] = useState<Catalog>({
-    items: preview ?? [],
-    status: preview ? "ready" : "loading",
+    items: preview ?? initial ?? [],
+    status: preview || initial ? "ready" : "loading",
   });
   const request = useRef<AbortController>(null);
   const lastFetchedAt = useRef(0);
@@ -36,7 +36,7 @@ export function useCatalog(preview?: Product[]) {
 
   useEffect(() => {
     if (preview) return;
-    void refresh();
+    if (!initial) void refresh();
     const onFocus = () => {
       if (Date.now() - lastFetchedAt.current >= 2_000) void refresh();
     };
@@ -45,7 +45,7 @@ export function useCatalog(preview?: Product[]) {
       request.current?.abort();
       window.removeEventListener("focus", onFocus);
     };
-  }, [preview, refresh]);
+  }, [preview, initial, refresh]);
 
   return { ...catalog, refresh };
 }

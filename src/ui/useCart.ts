@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Product } from "../domain/catalog.ts";
 import { brand } from "./brand.ts";
 import { zalo } from "./contact.ts";
@@ -97,29 +97,27 @@ export async function copyTextReliable(text: string): Promise<boolean> {
 }
 
 export function useCart(products: readonly Product[]) {
-  const [entries, setEntries] = useState<CartEntry[]>(() => readCart());
+  const [entries, setEntries] = useState<CartEntry[]>([]);
+  useEffect(() => setEntries(readCart()), []);
 
   const persist = useCallback((next: CartEntry[]) => {
     setEntries(next);
     writeCart(next);
   }, []);
 
-  const addItem = useCallback(
-    (id: string, qty = 1) => {
-      const amount = Math.max(1, Math.floor(qty));
-      setEntries((current) => {
-        const existing = current.find((entry) => entry.id === id);
-        const next = existing
-          ? current.map((entry) =>
-              entry.id === id ? { ...entry, qty: entry.qty + amount } : entry,
-            )
-          : [...current, { id, qty: amount }];
-        writeCart(next);
-        return next;
-      });
-    },
-    [],
-  );
+  const addItem = useCallback((id: string, qty = 1) => {
+    const amount = Math.max(1, Math.floor(qty));
+    setEntries((current) => {
+      const existing = current.find((entry) => entry.id === id);
+      const next = existing
+        ? current.map((entry) =>
+            entry.id === id ? { ...entry, qty: entry.qty + amount } : entry,
+          )
+        : [...current, { id, qty: amount }];
+      writeCart(next);
+      return next;
+    });
+  }, []);
 
   const updateQty = useCallback((id: string, qty: number) => {
     setEntries((current) => {

@@ -1,4 +1,4 @@
-import { brand } from "../src/ui/brand.ts";
+import { brand, brandLogo } from "../src/ui/brand.ts";
 import { articles } from "../src/ui/articles.ts";
 import { address, map } from "../src/ui/contact.ts";
 import type { Product } from "../src/domain/catalog.ts";
@@ -94,7 +94,7 @@ function absoluteUrl(pathOrUrl: string, origin: string): string {
   try {
     return new URL(pathOrUrl, origin).toString();
   } catch {
-    return `${origin}/logo.webp`;
+    return `${origin}${brandLogo}`;
   }
 }
 
@@ -126,8 +126,8 @@ function localBusinessNode(origin: string): Record<string, unknown> {
     "@id": `${origin}/#store`,
     name: brand,
     url: `${origin}/`,
-    image: `${origin}/logo.webp`,
-    logo: `${origin}/logo.webp`,
+    image: `${origin}${brandLogo}`,
+    logo: `${origin}${brandLogo}`,
     description:
       "Cửa hàng thu mua và bán lại nội thất, gia dụng và điện máy đã qua sử dụng tại Phú Quốc.",
     telephone: "+84982631746",
@@ -212,7 +212,7 @@ export async function resolvePageSeo(
   const origin = url.origin;
   const pathname = url.pathname.replace(/\/$/, "") || "/";
   const indexRobots = siteIndexable ? "index, follow" : "noindex, nofollow";
-  const defaultImage = `${origin}/logo.webp`;
+  const defaultImage = `${origin}${brandLogo}`;
 
   // Private routes (always noindex)
   if (pathname in PRIVATE_PAGES || pathname.startsWith("/admin/")) {

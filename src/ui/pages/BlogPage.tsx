@@ -29,6 +29,7 @@ export function BlogListPage({
     <div className="bt-content-sidebar-layout">
       <div className="bt-main-column">
         <SectionBar
+          level={1}
           title="BÀI VIẾT HỮU ÍCH – KINH NGHIỆM MUA BÁN ĐỒ CŨ PHÚ QUỐC"
           icon={<Newspaper size={18} />}
         />
@@ -90,7 +91,10 @@ export function ArticleDetailPage({
   href: (path: string) => string;
   onNavigate: (path: string) => void;
 }) {
-  function scrollToSection(id: string, event: React.MouseEvent<HTMLAnchorElement>) {
+  function scrollToSection(
+    id: string,
+    event: React.MouseEvent<HTMLAnchorElement>,
+  ) {
     event.preventDefault();
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   }
@@ -212,7 +216,9 @@ export function ArticleDetailPage({
                   <li key={post.slug}>
                     <a
                       href={href(target)}
-                      onClick={(event) => onRouteClick(onNavigate, target, event)}
+                      onClick={(event) =>
+                        onRouteClick(onNavigate, target, event)
+                      }
                     >
                       {post.title}
                     </a>

@@ -42,7 +42,7 @@ export function StoreSidebar({
             {displayPhone}
           </a>
           <p className="bt-hotline-note">
-            Phục vụ 08:00 – 18:30 (Tất cả các ngày trong tuần tại Phú Quốc)
+            Nhắn Zalo để xác nhận thời gian hẹn tại Phú Quốc
           </p>
           <div className="bt-hotline-actions">
             <a className="bt-btn-green" href={telephone}>

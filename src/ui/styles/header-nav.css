@@ -204,12 +204,10 @@
   color: var(--bt-green-dark);
 }
 .bt-brand-mark {
-  width: 54px;
-  height: 54px;
-  border-radius: 50%;
-  background: #ffffff;
-  object-fit: cover;
-  display: block;
+  width: 64px;
+  height: 64px;
+  margin: 0;
+  object-fit: contain;
   flex-shrink: 0;
 }
 .bt-brand-text {

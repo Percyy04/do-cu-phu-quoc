@@ -80,11 +80,7 @@ export function Editor({
   const lead = edit.kind === "lead" ? edit.lead : undefined;
   const [images, setImages] = useState(item?.images ?? []);
   const [selectedCategories, setSelectedCategories] = useState<string[]>(() =>
-    item
-      ? productCategories(item)
-      : categories.length
-        ? [categories[0]]
-        : [],
+    item ? productCategories(item) : categories.length ? [categories[0]] : [],
   );
   const [priceText, setPriceText] = useState(() =>
     formatPriceInput(item?.price),
@@ -113,6 +109,8 @@ export function Editor({
   }
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy) return;
+    setError("");
     const data = Object.fromEntries(new FormData(event.currentTarget));
     setBusy(true);
     try {
@@ -127,7 +125,11 @@ export function Editor({
         if (!selectedCategories.length)
           throw Error("Chọn ít nhất một danh mục.");
         const numericPrice = parsePriceInput(priceText);
-        if (!Number.isFinite(numericPrice) || numericPrice < 0 || numericPrice > 1e12) {
+        if (
+          !Number.isFinite(numericPrice) ||
+          numericPrice < 0 ||
+          numericPrice > 1e12
+        ) {
           throw Error("Giá bán không hợp lệ.");
         }
         await call(
@@ -155,10 +157,14 @@ export function Editor({
       aria-labelledby="editor-title"
       ref={ref}
       onClose={close}
+      onCancel={(event) => {
+        if (busy) event.preventDefault();
+      }}
     >
       <button
         className="close"
         aria-label="Đóng"
+        disabled={busy}
         onClick={() => ref.current?.close()}
       >
         <X />

@@ -1,4 +1,5 @@
 import { CheckCircle2, Clock, ShieldCheck, Truck, Zap } from "lucide-react";
+import { brandLogo } from "../brand.ts";
 import { address, displayPhone, telephone } from "../contact.ts";
 import { serviceAreas } from "../data/storeContent.ts";
 import { catalogPath, onRouteClick } from "../storeRoutes.ts";
@@ -28,7 +29,7 @@ export function StoreFooter({
           </div>
           <div className="bt-trust-cell">
             <Clock size={24} aria-hidden="true" />
-            <span>Hỗ Trợ Tư Vấn 24/7</span>
+            <span>Tư Vấn Qua Điện Thoại &amp; Zalo</span>
           </div>
           <div className="bt-trust-cell">
             <CheckCircle2 size={24} aria-hidden="true" />
@@ -43,7 +44,14 @@ export function StoreFooter({
             <h3>
               <Zap size={16} aria-hidden="true" /> VỀ CHÚNG TÔI
             </h3>
-            <p className="bt-footer-brand">{brand.toUpperCase()}</p>
+            <a
+              className="bt-footer-brand"
+              href={href("/")}
+              onClick={(event) => onRouteClick(onNavigate, "/", event)}
+            >
+              <img src={brandLogo} alt="" width={64} height={64} loading="lazy" />
+              <span>{brand}</span>
+            </a>
             <p>
               <b>Địa chỉ:</b> {address}
             </p>
@@ -128,7 +136,7 @@ export function StoreFooter({
             <p className="bt-footer-hours">
               <strong>GIỜ LÀM VIỆC:</strong>
               <br />
-              Thứ 2 – Chủ nhật: 08:00 – 18:30
+              Liên hệ để xác nhận giờ mở cửa
               <br />
               (Hẹn ngoài giờ vui lòng nhắn Zalo)
             </p>

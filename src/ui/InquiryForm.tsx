@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { MessageCircle } from "lucide-react";
 import { brand } from "./brand.ts";
 import { zalo } from "./contact.ts";
+import { trackStoreAction } from "./storeEvents.ts";
 import { copyTextReliable } from "./useCart.ts";
 import { TurnstileWidget } from "./TurnstileWidget.tsx";
 
@@ -53,6 +54,7 @@ export function InquiryForm({
         }),
       });
       if (response.status === 201) {
+        trackStoreAction("request_submitted", product ? "purchase" : "buyback");
         const summary = product
           ? `Chào ${brand}, tôi muốn hẹn xem sản phẩm (${product}). SĐT: ${normalizedPhone}`
           : `Chào ${brand}, tôi cần thanh lý đồ cũ:\n${detailsText}\nSĐT: ${normalizedPhone}`;

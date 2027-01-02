@@ -1,18 +1,23 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 const SAVED_KEY = "saved";
 
 export function useSaved() {
-  const [saved, setSaved] = useState<string[]>(() => {
+  const [saved, setSaved] = useState<string[]>([]);
+  useEffect(() => {
     try {
-      const value: unknown = JSON.parse(localStorage.getItem(SAVED_KEY) ?? "[]");
-      return Array.isArray(value)
-        ? value.filter((id): id is string => typeof id === "string")
-        : [];
+      const value: unknown = JSON.parse(
+        localStorage.getItem(SAVED_KEY) ?? "[]",
+      );
+      setSaved(
+        Array.isArray(value)
+          ? value.filter((id): id is string => typeof id === "string")
+          : [],
+      );
     } catch {
-      return [];
+      // Storage may be unavailable.
     }
-  });
+  }, []);
 
   const toggleSaved = useCallback((id: string) => {
     setSaved((current) => {

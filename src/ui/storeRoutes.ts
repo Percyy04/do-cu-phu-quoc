@@ -19,6 +19,10 @@ export function readStoreRoute(preview: boolean) {
   const raw = preview
     ? location.hash.slice(1)
     : location.pathname + location.search;
+  return storeUrl(raw);
+}
+
+export function storeUrl(raw: string) {
   const path = raw.startsWith("/") && !raw.startsWith("//") ? raw : "/";
   return new URL("http://localhost" + path);
 }
@@ -26,7 +30,12 @@ export function readStoreRoute(preview: boolean) {
 export function onRouteClick(
   onNavigate: (path: string) => void,
   path: string,
-  event: { metaKey: boolean; ctrlKey: boolean; shiftKey: boolean; preventDefault: () => void },
+  event: {
+    metaKey: boolean;
+    ctrlKey: boolean;
+    shiftKey: boolean;
+    preventDefault: () => void;
+  },
 ) {
   if (event.metaKey || event.ctrlKey || event.shiftKey) return;
   event.preventDefault();
