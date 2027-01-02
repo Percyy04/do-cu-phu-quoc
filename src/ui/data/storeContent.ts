@@ -73,7 +73,7 @@ export const serviceCards = [
     points: [
       "Nhận mua từ món lẻ đến trọn bộ đồ phòng trọ",
       "Kiểm tra nguồn điện, hoạt động an toàn trước khi bán",
-      "Giá bán thanh lý bình dân, tiết kiệm 40%–60%",
+      "Xem giá niêm yết theo từng món",
     ],
   },
   {
@@ -204,10 +204,10 @@ export const processSteps = [
 
 export const whyUsPoints = [
   `Địa chỉ rõ ràng tại ${address} — khách đến xem đồ trực tiếp thoải mái.`,
-  "Ảnh chụp sản phẩm thật, mô tả trung thực độ mới và các vết xước (nếu có).",
-  "Giá bán tiết kiệm 40% – 60% so với mua mới, phù hợp gia đình, nhà trọ, homestay.",
+  "Xem ảnh, độ mới và mô tả tình trạng trên từng trang sản phẩm.",
+  "So sánh giá từng món với tình trạng, phụ kiện và chi phí giao nhận.",
   "Thu mua đa dạng từ 1 món lẻ đến thanh lý trọn gói quán ăn, khách sạn.",
-  "Tư vấn nhanh qua Zalo & Điện thoại tất cả các ngày trong tuần (08:00 – 18:30).",
+  "Gọi hoặc nhắn Zalo để xác nhận giờ mở cửa và đặt lịch xem đồ.",
   "Thống nhất rõ chi phí vận chuyển và tháo lắp trước khi giao nhận.",
 ] as const;
 

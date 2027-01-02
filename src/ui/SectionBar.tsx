@@ -3,6 +3,7 @@ import { ChevronRight } from "lucide-react";
 
 export function SectionBar({
   title,
+  level = 2,
   id,
   icon,
   moreHref,
@@ -10,22 +11,24 @@ export function SectionBar({
   onMoreClick,
 }: {
   title: string;
+  level?: 1 | 2;
   id?: string;
   icon?: ReactNode;
   moreHref?: string;
   moreLabel?: string;
   onMoreClick?: () => void;
 }) {
+  const Heading = level === 1 ? "h1" : "h2";
   return (
     <div className="bt-section-bar">
-      <h2 id={id} className="bt-section-ribbon">
+      <Heading id={id} className="bt-section-ribbon">
         {icon && (
           <span className="bt-section-icon" aria-hidden="true">
             {icon}
           </span>
         )}
         <span>{title}</span>
-      </h2>
+      </Heading>
       {moreHref && (
         <a
           className="bt-section-more"

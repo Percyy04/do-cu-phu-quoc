@@ -3,10 +3,10 @@ import type { Product } from "../domain/catalog.ts";
 
 type Catalog = { items: Product[]; status: "ready" | "loading" | "error" };
 
-export function useCatalog(preview?: Product[]) {
+export function useCatalog(preview?: Product[], initial?: Product[]) {
   const [catalog, setCatalog] = useState<Catalog>({
-    items: preview ?? [],
-    status: preview ? "ready" : "loading",
+    items: preview ?? initial ?? [],
+    status: preview || initial ? "ready" : "loading",
   });
   const request = useRef<AbortController>(null);
   const refresh = useCallback(async () => {
@@ -34,13 +34,13 @@ export function useCatalog(preview?: Product[]) {
 
   useEffect(() => {
     if (preview) return;
-    void refresh();
+    if (!initial) void refresh();
     window.addEventListener("focus", refresh);
     return () => {
       request.current?.abort();
       window.removeEventListener("focus", refresh);
     };
-  }, [preview, refresh]);
+  }, [preview, initial, refresh]);
 
   return { ...catalog, refresh };
 }

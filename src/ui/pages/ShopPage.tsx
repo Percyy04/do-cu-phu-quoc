@@ -40,6 +40,7 @@ export function ShopPage({
         onNavigate={onNavigate}
       />
       <div className="bt-shop-main">
+        <h1>Danh mục đồ cũ tại Phú Quốc</h1>
         <div className="bt-filter-strip">
           <div className="bt-filter-chips" aria-label="Lọc nhanh">
             <label className="bt-checkbox-chip">
@@ -61,7 +62,11 @@ export function ShopPage({
               href={href(savedTarget)}
               aria-current={onlySaved ? "true" : undefined}
               onClick={(event) =>
-                onRouteClick((path) => onNavigate(path, true), savedTarget, event)
+                onRouteClick(
+                  (path) => onNavigate(path, true),
+                  savedTarget,
+                  event,
+                )
               }
             >
               {savedCount ? `Đồ đã lưu (${savedCount})` : "Đồ đã lưu"}
@@ -71,7 +76,11 @@ export function ShopPage({
                 className="bt-chip-link"
                 href={href("/san-pham")}
                 onClick={(event) =>
-                  onRouteClick((path) => onNavigate(path, true), "/san-pham", event)
+                  onRouteClick(
+                    (path) => onNavigate(path, true),
+                    "/san-pham",
+                    event,
+                  )
                 }
               >
                 Xóa bộ lọc

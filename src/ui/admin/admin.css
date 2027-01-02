@@ -483,3 +483,108 @@
   margin: 0;
   accent-color: #038018;
 }
+
+.admin-logo {
+  margin: 0;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 50%;
+  object-fit: contain;
+  background: white;
+}
+.admin.login .admin-logo {
+  width: 64px;
+  height: 64px;
+  margin-bottom: 14px;
+}
+.admin-login-brand {
+  color: #50655d;
+  margin: 6px 0 22px;
+}
+.admin.login label {
+  margin: 0 0 6px;
+}
+.admin-password {
+  position: relative;
+  margin-bottom: 16px;
+}
+.admin-password input {
+  padding-right: 54px;
+}
+.admin.login .admin-password button {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 48px;
+  justify-content: center;
+}
+.admin-login-back {
+  color: #245640;
+  margin-top: 16px;
+  width: fit-content;
+  min-height: 44px;
+}
+.admin-navigation,
+.admin-account {
+  display: grid;
+  gap: 5px;
+}
+.admin-account {
+  margin-top: auto;
+}
+.admin aside button,
+.admin aside a {
+  min-height: 44px;
+}
+.admin .panel .admin-feedback {
+  margin: 0 14px 14px;
+  padding: 10px 12px;
+  background: #e4f5eb;
+  color: #135035;
+  border-radius: 8px;
+}
+.admin-empty {
+  padding: 18px;
+  border-top: 1px solid #e3ece7;
+}
+.admin .admin-empty strong {
+  margin: 0;
+  font-size: 16px;
+  color: #23483a;
+}
+.admin .admin-empty p {
+  margin: 4px 0 0;
+  padding: 0;
+}
+.admin-empty button {
+  margin-top: 7px;
+  min-height: 44px;
+  color: #126039;
+}
+@media (max-width: 820px) {
+  .admin aside {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+  }
+  .admin aside h3 {
+    width: auto;
+    margin: 3px 0 6px;
+  }
+  .admin-navigation,
+  .admin-account {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .admin aside .admin-account a {
+    display: flex;
+  }
+  .admin aside .admin-navigation button:last-child,
+  .admin aside .admin-account button:last-child {
+    position: static;
+  }
+  .admin aside .admin-account {
+    margin-top: 3px;
+    border-top: 1px solid #39775f;
+  }
+}

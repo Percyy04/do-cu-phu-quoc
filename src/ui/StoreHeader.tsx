@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { search, type Product } from "../domain/catalog.ts";
 import { address, displayPhone, map, phone, telephone, zalo } from "./contact.ts";
+import { brandLogo } from "./brand.ts";
 import { money } from "./money.ts";
 import { catalogPath, navigation, onRouteClick } from "./storeRoutes.ts";
 import type { CartLine } from "./useCart.ts";
@@ -177,7 +178,7 @@ export function StoreHeader({
           </button>
 
           <a className="bt-brand" href={href("/")} onClick={(event) => go("/", event)}>
-            <img className="bt-brand-mark" src="/logo-tran-thao.webp" alt="" width={64} height={64} />
+            <img className="bt-brand-mark" src={brandLogo} alt="" width={64} height={64} />
             <span className="bt-brand-text">
               <strong>{brand}</strong>
               <small>Thu mua &amp; Thanh lý đồ cũ tại Phú Quốc</small>

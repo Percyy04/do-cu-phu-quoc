@@ -10,8 +10,8 @@ import { protectedRouter } from "./auth.ts";
 export function createApi(
   path = process.env.DB_PATH || "requests.db",
   password?: string,
+  db = connect(path),
 ) {
-  const db = connect(path);
   const service = manage(db.repo);
   const api = express();
   api.get("/api/products", (_, res) =>

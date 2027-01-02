@@ -13,6 +13,8 @@ import {
   Clock,
   Search,
   Store,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import {
   productCategories,
@@ -21,6 +23,7 @@ import {
   search,
   type Dashboard,
 } from "../../domain/catalog.ts";
+import { brandLogo } from "../brand.ts";
 import { money } from "../money.ts";
 import { call } from "./client.ts";
 import { Editor, type Edit } from "./Editor.tsx";
@@ -34,6 +37,12 @@ const tabs = [
 export function Admin({ brand }: { brand: string }) {
   const [data, setData] = useState<Dashboard>();
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [checking, setChecking] = useState(true);
+  const [signingIn, setSigningIn] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [edit, setEdit] = useState<Edit>();
   const [tab, setTab] = useState(0);
   const [q, setQ] = useState("");
@@ -45,29 +54,38 @@ export function Admin({ brand }: { brand: string }) {
     setFilter(filter);
     setKind("");
     setError("");
+    setNotice("");
   }
   function reset() {
     setData(undefined);
+    setShowPassword(false);
     setEdit(undefined);
     go(0);
   }
   async function reload() {
     setError("");
+    setRefreshing(true);
     try {
       setData(await call<Dashboard>());
     } catch (e) {
       setError((e as Error).message);
+    } finally {
+      setRefreshing(false);
     }
   }
   useEffect(() => {
     window.addEventListener("expired", reset);
     call<Dashboard>()
       .then(setData)
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setChecking(false));
     return () => window.removeEventListener("expired", reset);
   }, []);
   async function login(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (signingIn || checking) return;
+    setSigningIn(true);
+    setError("");
     try {
       await call(
         "/login",
@@ -77,25 +95,54 @@ export function Admin({ brand }: { brand: string }) {
       await reload();
     } catch (e) {
       setError((e as Error).message);
+    } finally {
+      setSigningIn(false);
     }
   }
   if (!data)
     return (
       <div className="admin login">
         <form onSubmit={login}>
-          <RefreshCw />
-          <h2>{brand}</h2>
-          <label>
-            Mật khẩu quản trị
-            <input
-              type="password"
-              autoComplete="current-password"
-              name="password"
-              required
-            />
-          </label>
-          {error && <p role="alert">{error}</p>}
-          <button className="primary">Đăng nhập</button>
+          <img
+            className="admin-logo"
+            src={brandLogo}
+            width={64}
+            height={64}
+            alt=""
+          />
+          <h1>Quản trị cửa hàng</h1>
+          <p className="admin-login-brand">{brand}</p>
+          {checking ? (
+            <p role="status">Đang kiểm tra phiên đăng nhập…</p>
+          ) : (
+            <>
+              <label htmlFor="admin-password">Mật khẩu quản trị</label>
+              <div className="admin-password">
+                <input
+                  id="admin-password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
+                  name="password"
+                  required
+                />
+                <button
+                  type="button"
+                  aria-label="Hiện mật khẩu"
+                  aria-pressed={showPassword}
+                  onClick={() => setShowPassword(!showPassword)}
+                >
+                  {showPassword ? <EyeOff /> : <Eye />}
+                </button>
+              </div>
+              {error && <p role="alert">{error}</p>}
+              <button className="primary" disabled={signingIn}>
+                {signingIn ? "Đang đăng nhập…" : "Đăng nhập"}
+              </button>
+            </>
+          )}
+          <a className="admin-login-back" href="/">
+            Về cửa hàng
+          </a>
         </form>
       </div>
     );
@@ -122,13 +169,18 @@ export function Admin({ brand }: { brand: string }) {
     ],
   ] as const;
   async function remove(name: string, id?: string) {
-    if (!confirm("Xóa “" + name + "”?")) return;
+    if (deleting || !confirm("Xóa “" + name + "”?")) return;
+    setDeleting(true);
+    setNotice("");
     try {
       if (id) await call("/products/" + id, "DELETE");
       else await call("/categories", "POST", { previous: name, next: "" });
+      setNotice(id ? "Đã xóa sản phẩm." : "Đã xóa danh mục.");
       await reload();
     } catch (e) {
       setError((e as Error).message);
+    } finally {
+      setDeleting(false);
     }
   }
   const rows = search(products, q, "").filter(
@@ -156,41 +208,55 @@ export function Admin({ brand }: { brand: string }) {
     <div className="admin">
       <aside>
         <h3>
-          <RefreshCw />
+          <img
+            className="admin-logo"
+            src={brandLogo}
+            width={38}
+            height={38}
+            alt=""
+          />
           {brand}
         </h3>
         <small>QUẢN TRỊ CỬA HÀNG</small>
-        {tabs.map(([name, Icon], i) => (
-          <button key={name} aria-current={tab === i} onClick={() => go(i)}>
-            <Icon />
-            {name}
-          </button>
-        ))}
-        <a href="/" target="_blank" rel="noopener noreferrer">
-          <Store />
-          Xem cửa hàng
-          <ArrowUpRight />
-        </a>
-        <button
-          onClick={async () => {
-            try {
-              await call("/logout", "POST");
-              reset();
-            } catch {
-              setError("Không thể đăng xuất.");
-            }
-          }}
+        <div
+          className="admin-navigation"
+          role="group"
+          aria-label="Mục quản trị"
         >
-          <LogOut />
-          Đăng xuất
-        </button>
+          {tabs.map(([name, Icon], i) => (
+            <button key={name} aria-current={tab === i} onClick={() => go(i)}>
+              <Icon />
+              {name}
+            </button>
+          ))}
+        </div>
+        <div className="admin-account">
+          <a href="/" target="_blank" rel="noopener noreferrer">
+            <Store />
+            Xem cửa hàng
+            <ArrowUpRight />
+          </a>
+          <button
+            onClick={async () => {
+              try {
+                await call("/logout", "POST");
+                reset();
+              } catch {
+                setError("Không thể đăng xuất.");
+              }
+            }}
+          >
+            <LogOut />
+            Đăng xuất
+          </button>
+        </div>
       </aside>
       <main>
         <div className="bar">
           <h1>Tổng quan cửa hàng</h1>
-          <button onClick={reload}>
+          <button onClick={reload} disabled={refreshing}>
             <RefreshCw />
-            Làm mới
+            {refreshing ? "Đang tải…" : "Làm mới"}
           </button>
         </div>
         <div className="metrics">
@@ -204,7 +270,11 @@ export function Admin({ brand }: { brand: string }) {
             </button>
           ))}
         </div>
-        <section className="panel">
+        <section
+          className="panel"
+          aria-label={tabs[tab][0]}
+          aria-busy={refreshing}
+        >
           <div className="bar">
             <h2>
               {tabs[tab][0]} <small>{count.length}</small>
@@ -262,81 +332,57 @@ export function Admin({ brand }: { brand: string }) {
               </select>
             )}
           </div>
+          {notice && (
+            <p className="admin-feedback" role="status">
+              {notice}
+            </p>
+          )}
           {error && <p role="alert">{error}</p>}
-          <div className="scroll">
-            <table>
-              <thead>
-                <tr>
-                  {headings[tab].map((s) => (
-                    <th key={s}>{s}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {tab === 0
-                  ? rows.map((p) => (
-                      <tr key={p.id}>
-                        <td>
-                          <button
-                            onClick={() =>
-                              setEdit({ kind: "product", item: p })
-                            }
-                          >
-                            <img src={p.images[0]} alt="" />
-                            {p.name}
-                          </button>
-                        </td>
-                        <td>{productCategories(p).join(", ")}</td>
-                        <td>{money(p.price)}</td>
-                        <td>
-                          <span data-state={stock.indexOf(p.status)}>
-                            {p.status}
-                          </span>
-                        </td>
-                        <td>
-                          <div>
+          {count.length > 0 && (
+            <div className="scroll">
+              <table>
+                <thead>
+                  <tr>
+                    {headings[tab].map((s) => (
+                      <th key={s}>{s}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {tab === 0
+                    ? rows.map((p) => (
+                        <tr key={p.id}>
+                          <td>
                             <button
-                              title="Sửa sản phẩm"
                               onClick={() =>
                                 setEdit({ kind: "product", item: p })
                               }
                             >
-                              <Pencil />
+                              <img src={p.images[0]} alt="" />
+                              {p.name}
                             </button>
-                            <button
-                              title="Xóa sản phẩm"
-                              onClick={() => remove(p.name, p.id)}
-                            >
-                              <Trash2 />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))
-                  : tab === 1
-                    ? cats.map((c) => (
-                        <tr key={c}>
-                          <td>{c}</td>
+                          </td>
+                          <td>{productCategories(p).join(", ")}</td>
+                          <td>{money(p.price)}</td>
                           <td>
-                            {
-                              products.filter((p) =>
-                                productCategories(p).includes(c),
-                              ).length
-                            }
+                            <span data-state={stock.indexOf(p.status)}>
+                              {p.status}
+                            </span>
                           </td>
                           <td>
                             <div>
                               <button
-                                title="Đổi tên"
+                                title="Sửa sản phẩm"
                                 onClick={() =>
-                                  setEdit({ kind: "category", name: c })
+                                  setEdit({ kind: "product", item: p })
                                 }
                               >
                                 <Pencil />
                               </button>
                               <button
-                                title="Xóa danh mục"
-                                onClick={() => remove(c)}
+                                title="Xóa sản phẩm"
+                                disabled={deleting}
+                                onClick={() => remove(p.name, p.id)}
                               >
                                 <Trash2 />
                               </button>
@@ -344,44 +390,104 @@ export function Admin({ brand }: { brand: string }) {
                           </td>
                         </tr>
                       ))
-                    : leads.map((r) => (
-                        <tr key={r.id}>
-                          <td>
-                            <button
-                              onClick={() => setEdit({ kind: "lead", lead: r })}
-                            >
-                              #{r.id} · {r.product ? "Tư vấn mua" : "Thu mua"}
-                            </button>
-                            <small>{r.title || r.details}</small>
-                          </td>
-                          <td>
-                            <a href={"tel:" + r.phone}>{r.phone}</a>
-                          </td>
-                          <td>
-                            {new Date(
-                              r.created.replace(" ", "T") + "Z",
-                            ).toLocaleString("vi-VN", {
-                              timeZone: "Asia/Ho_Chi_Minh",
-                            })}
-                          </td>
-                          <td>
-                            <span data-state={workflow.indexOf(r.status)}>
-                              {r.status}
-                            </span>
-                          </td>
-                          <td>
-                            <button
-                              onClick={() => setEdit({ kind: "lead", lead: r })}
-                            >
-                              Chi tiết
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-              </tbody>
-            </table>
-          </div>
-          {!count.length && <p>Chưa có dữ liệu phù hợp.</p>}
+                    : tab === 1
+                      ? cats.map((c) => (
+                          <tr key={c}>
+                            <td>{c}</td>
+                            <td>
+                              {
+                                products.filter((p) =>
+                                  productCategories(p).includes(c),
+                                ).length
+                              }
+                            </td>
+                            <td>
+                              <div>
+                                <button
+                                  title="Đổi tên"
+                                  onClick={() =>
+                                    setEdit({ kind: "category", name: c })
+                                  }
+                                >
+                                  <Pencil />
+                                </button>
+                                <button
+                                  title="Xóa danh mục"
+                                  disabled={deleting}
+                                  onClick={() => remove(c)}
+                                >
+                                  <Trash2 />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))
+                      : leads.map((r) => (
+                          <tr key={r.id}>
+                            <td>
+                              <button
+                                onClick={() =>
+                                  setEdit({ kind: "lead", lead: r })
+                                }
+                              >
+                                #{r.id} · {r.product ? "Tư vấn mua" : "Thu mua"}
+                              </button>
+                              <small>{r.title || r.details}</small>
+                            </td>
+                            <td>
+                              <a href={"tel:" + r.phone}>{r.phone}</a>
+                            </td>
+                            <td>
+                              {new Date(
+                                r.created.replace(" ", "T") + "Z",
+                              ).toLocaleString("vi-VN", {
+                                timeZone: "Asia/Ho_Chi_Minh",
+                              })}
+                            </td>
+                            <td>
+                              <span data-state={workflow.indexOf(r.status)}>
+                                {r.status}
+                              </span>
+                            </td>
+                            <td>
+                              <button
+                                onClick={() =>
+                                  setEdit({ kind: "lead", lead: r })
+                                }
+                              >
+                                Chi tiết
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {!count.length && (
+            <div className="admin-empty" role="status">
+              <strong>
+                {q || filter || kind
+                  ? "Không tìm thấy kết quả"
+                  : ["Chưa có sản phẩm", "Chưa có danh mục", "Chưa có yêu cầu"][
+                      tab
+                    ]}
+              </strong>
+              {q || filter || kind ? (
+                <button onClick={() => go(tab)}>Xóa bộ lọc</button>
+              ) : (
+                <p>
+                  {
+                    [
+                      "Dùng nút Thêm để bắt đầu nhập hàng.",
+                      "Thêm danh mục để phân nhóm sản phẩm.",
+                      "Yêu cầu mua và thu mua sẽ xuất hiện tại đây.",
+                    ][tab]
+                  }
+                </p>
+              )}
+            </div>
+          )}
         </section>
       </main>
       {edit && (
@@ -391,8 +497,14 @@ export function Admin({ brand }: { brand: string }) {
           close={() => setEdit(undefined)}
           saved={() => {
             setEdit(undefined);
-            go(tab);
-            reload();
+            setNotice(
+              edit.kind === "lead"
+                ? "Đã cập nhật yêu cầu."
+                : edit.kind === "category"
+                  ? "Đã lưu danh mục."
+                  : "Đã lưu sản phẩm.",
+            );
+            void reload();
           }}
         />
       )}

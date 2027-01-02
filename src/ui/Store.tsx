@@ -27,17 +27,25 @@ import { StoreHeader } from "./StoreHeader.tsx";
 import { onRouteClick, readStoreRoute } from "./storeRoutes.ts";
 import { useCart } from "./useCart.ts";
 import { useCatalog } from "./useCatalog.ts";
+import { storeUrl } from "./storeRoutes.ts";
+import type { StoreSnapshot } from "./seo.ts";
+import { zalo } from "./contact.ts";
+import { trackStoreAction } from "./storeEvents.ts";
 import "./storefront.css";
 
 export function Store({
   brand,
   preview,
+  initial,
 }: {
   brand: string;
   preview?: Product[];
+  initial?: StoreSnapshot;
 }) {
-  const [route, setRoute] = useState(() => readStoreRoute(!!preview));
-  const { items, status, refresh } = useCatalog(preview);
+  const [route, setRoute] = useState(() =>
+    initial ? storeUrl(initial.path) : readStoreRoute(!!preview),
+  );
+  const { items, status, refresh } = useCatalog(preview, initial?.items);
   const cart = useCart(items);
   const { saved, toggleSaved } = useSaved();
   const main = useRef<HTMLElement>(null);
@@ -52,7 +60,9 @@ export function Store({
   ];
 
   const item = productRoute
-    ? items.find((product) => encodeURIComponent(product.id) === productRoute[1])
+    ? items.find(
+        (product) => encodeURIComponent(product.id) === productRoute[1],
+      )
     : undefined;
   const article = articleRoute
     ? articles.find(({ slug }) => slug === articleRoute[1])
@@ -88,7 +98,7 @@ export function Store({
     return () => window.removeEventListener(eventName, change);
   }, [preview]);
 
-  useStoreSeo({ brand, pathname, selected, item, article });
+  useStoreSeo({ route, item, article, config: initial?.seo });
   useScrollReveal(main, pathname);
 
   const unavailable =
@@ -136,7 +146,25 @@ export function Store({
   };
 
   return (
-    <div className="market bt-store">
+    <div
+      className="market bt-store"
+      onClick={(event) => {
+        if (
+          !preview &&
+          event.target instanceof Element &&
+          event.target.closest("a")?.getAttribute("href") === zalo
+        ) {
+          const context = productRoute
+            ? "product"
+            : articleRoute
+              ? "article"
+              : pathname === "/thu-mua"
+                ? "buyback"
+                : "storefront";
+          trackStoreAction("zalo_click", context);
+        }
+      }}
+    >
       <StoreHeader
         brand={brand}
         categories={categories}

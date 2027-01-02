@@ -1,5 +1,7 @@
 import express from "express";
 import { isAbsolute } from "node:path";
+import { connect } from "./src/infrastructure/sqlite.ts";
+import { mountStoreWeb } from "./src/infrastructure/storeWeb.ts";
 import { createApi } from "./src/infrastructure/api.ts";
 const production = process.env.NODE_ENV === "production";
 if (production) {
@@ -15,11 +17,14 @@ if (production) {
   }
 }
 
-const app = createApi();
+const path = process.env.DB_PATH || "requests.db";
+const db = connect(path);
+const app = createApi(path, undefined, db);
 if (process.env.TRUST_PROXY === "1") app.set("trust proxy", 1);
 app.get("/healthz", (_, res) => res.sendStatus(200));
 app.use("/admin", (_, res, next) => {
   res.set("Cache-Control", "no-store");
+  res.set("X-Robots-Tag", "noindex");
   next();
 });
 app.get("/do-cu", (req, res) => {
@@ -29,32 +34,9 @@ app.get("/do-cu", (req, res) => {
     "/san-pham" + (query < 0 ? "" : req.originalUrl.slice(query)),
   );
 });
-app.get(
-  [
-    "/admin",
-    "/san-pham",
-    "/san-pham/:id",
-    "/gio-hang",
-    "/thanh-toan",
-    "/thu-mua",
-    "/lien-he",
-    "/gioi-thieu",
-    "/quy-trinh",
-    "/bai-viet",
-    "/bai-viet/:slug",
-  ],
-  (_, res) => res.sendFile("index.html", { root: "dist" }),
+app.get("/admin", (_, res) => res.sendFile("index.html", { root: "dist" }));
+app.use(express.static("dist", { index: false }));
+await mountStoreWeb(app, () =>
+  db.repo.list().filter(({ status }) => status !== "Ẩn"),
 );
-app.use(express.static("dist"));
-app.get(/.*/, (req, res) => {
-  if (
-    req.path.startsWith("/api/") ||
-    !req.accepts("html") ||
-    /\.[^/]+$/.test(req.path)
-  ) {
-    res.sendStatus(404);
-    return;
-  }
-  res.status(404).sendFile("index.html", { root: "dist" });
-});
 app.listen(Number(process.env.PORT || 3000));
