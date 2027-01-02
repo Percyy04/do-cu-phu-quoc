@@ -28,8 +28,9 @@ jobs:
       - run: npm run build
       - run: npm run standalone
       - run: |
-          mkdir pages
+          mkdir -p pages/admin
           cp dist/Do-cu-Phu-Quoc.html pages/index.html
+          cp dist/Admin-demo.html pages/admin/index.html
           touch pages/.nojekyll
       - uses: actions/upload-artifact@v4
         with:

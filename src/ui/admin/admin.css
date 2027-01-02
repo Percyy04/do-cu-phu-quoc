@@ -536,12 +536,14 @@
 .admin aside a {
   min-height: 44px;
 }
-.admin .panel .admin-feedback {
-  margin: 0 14px 14px;
+.admin .admin-feedback {
   padding: 10px 12px;
   background: #e4f5eb;
   color: #135035;
   border-radius: 8px;
+}
+.admin .panel .admin-feedback {
+  margin: 0 14px 14px;
 }
 .admin-empty {
   padding: 18px;

@@ -34,8 +34,15 @@ const tabs = [
   ["Danh mục", Tags],
   ["Yêu cầu", Inbox],
 ] as const;
-export function Admin({ brand }: { brand: string }) {
-  const [data, setData] = useState<Dashboard>();
+export function Admin({
+  brand,
+  preview,
+}: {
+  brand: string;
+  preview?: Dashboard;
+}) {
+  const [liveData, setData] = useState<Dashboard>();
+  const data = preview ?? liveData;
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [checking, setChecking] = useState(true);
@@ -74,13 +81,14 @@ export function Admin({ brand }: { brand: string }) {
     }
   }
   useEffect(() => {
+    if (preview) return;
     window.addEventListener("expired", reset);
     call<Dashboard>()
       .then(setData)
       .catch(() => {})
       .finally(() => setChecking(false));
     return () => window.removeEventListener("expired", reset);
-  }, []);
+  }, [preview]);
   async function login(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (signingIn || checking) return;
@@ -231,34 +239,48 @@ export function Admin({ brand }: { brand: string }) {
           ))}
         </div>
         <div className="admin-account">
-          <a href="/" target="_blank" rel="noopener noreferrer">
+          <a
+            href={preview ? "../" : "/"}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             <Store />
             Xem cửa hàng
             <ArrowUpRight />
           </a>
-          <button
-            onClick={async () => {
-              try {
-                await call("/logout", "POST");
-                reset();
-              } catch {
-                setError("Không thể đăng xuất.");
-              }
-            }}
-          >
-            <LogOut />
-            Đăng xuất
-          </button>
+          {!preview && (
+            <button
+              onClick={async () => {
+                try {
+                  await call("/logout", "POST");
+                  reset();
+                } catch {
+                  setError("Không thể đăng xuất.");
+                }
+              }}
+            >
+              <LogOut />
+              Đăng xuất
+            </button>
+          )}
         </div>
       </aside>
       <main>
         <div className="bar">
           <h1>Tổng quan cửa hàng</h1>
-          <button onClick={reload} disabled={refreshing}>
-            <RefreshCw />
-            {refreshing ? "Đang tải…" : "Làm mới"}
-          </button>
+          {!preview && (
+            <button onClick={reload} disabled={refreshing}>
+              <RefreshCw />
+              {refreshing ? "Đang tải…" : "Làm mới"}
+            </button>
+          )}
         </div>
+        {preview && (
+          <p className="admin-feedback">
+            Bản xem thử với dữ liệu mẫu. Bạn có thể tìm kiếm và lọc danh sách.
+            Đăng nhập và chỉnh sửa dữ liệu cần bản chạy trên máy chủ.
+          </p>
+        )}
         <div className="metrics">
           {metrics.map(([name, value, Icon, status], i) => (
             <button key={name} onClick={() => go(i === 3 ? 2 : 0, status)}>
@@ -279,7 +301,7 @@ export function Admin({ brand }: { brand: string }) {
             <h2>
               {tabs[tab][0]} <small>{count.length}</small>
             </h2>
-            {tab !== 2 && (
+            {!preview && tab !== 2 && (
               <button
                 className="primary"
                 onClick={() =>
@@ -343,9 +365,11 @@ export function Admin({ brand }: { brand: string }) {
               <table>
                 <thead>
                   <tr>
-                    {headings[tab].map((s) => (
-                      <th key={s}>{s}</th>
-                    ))}
+                    {headings[tab]
+                      .slice(0, preview ? -1 : undefined)
+                      .map((s) => (
+                        <th key={s}>{s}</th>
+                      ))}
                   </tr>
                 </thead>
                 <tbody>
@@ -353,14 +377,21 @@ export function Admin({ brand }: { brand: string }) {
                     ? rows.map((p) => (
                         <tr key={p.id}>
                           <td>
-                            <button
-                              onClick={() =>
-                                setEdit({ kind: "product", item: p })
-                              }
-                            >
-                              <img src={p.images[0]} alt="" />
-                              {p.name}
-                            </button>
+                            {preview ? (
+                              <div>
+                                <img src={p.images[0]} alt="" />
+                                {p.name}
+                              </div>
+                            ) : (
+                              <button
+                                onClick={() =>
+                                  setEdit({ kind: "product", item: p })
+                                }
+                              >
+                                <img src={p.images[0]} alt="" />
+                                {p.name}
+                              </button>
+                            )}
                           </td>
                           <td>{productCategories(p).join(", ")}</td>
                           <td>{money(p.price)}</td>
@@ -369,25 +400,27 @@ export function Admin({ brand }: { brand: string }) {
                               {p.status}
                             </span>
                           </td>
-                          <td>
-                            <div>
-                              <button
-                                title="Sửa sản phẩm"
-                                onClick={() =>
-                                  setEdit({ kind: "product", item: p })
-                                }
-                              >
-                                <Pencil />
-                              </button>
-                              <button
-                                title="Xóa sản phẩm"
-                                disabled={deleting}
-                                onClick={() => remove(p.name, p.id)}
-                              >
-                                <Trash2 />
-                              </button>
-                            </div>
-                          </td>
+                          {!preview && (
+                            <td>
+                              <div>
+                                <button
+                                  title="Sửa sản phẩm"
+                                  onClick={() =>
+                                    setEdit({ kind: "product", item: p })
+                                  }
+                                >
+                                  <Pencil />
+                                </button>
+                                <button
+                                  title="Xóa sản phẩm"
+                                  disabled={deleting}
+                                  onClick={() => remove(p.name, p.id)}
+                                >
+                                  <Trash2 />
+                                </button>
+                              </div>
+                            </td>
+                          )}
                         </tr>
                       ))
                     : tab === 1
@@ -401,41 +434,55 @@ export function Admin({ brand }: { brand: string }) {
                                 ).length
                               }
                             </td>
-                            <td>
-                              <div>
-                                <button
-                                  title="Đổi tên"
-                                  onClick={() =>
-                                    setEdit({ kind: "category", name: c })
-                                  }
-                                >
-                                  <Pencil />
-                                </button>
-                                <button
-                                  title="Xóa danh mục"
-                                  disabled={deleting}
-                                  onClick={() => remove(c)}
-                                >
-                                  <Trash2 />
-                                </button>
-                              </div>
-                            </td>
+                            {!preview && (
+                              <td>
+                                <div>
+                                  <button
+                                    title="Đổi tên"
+                                    onClick={() =>
+                                      setEdit({ kind: "category", name: c })
+                                    }
+                                  >
+                                    <Pencil />
+                                  </button>
+                                  <button
+                                    title="Xóa danh mục"
+                                    disabled={deleting}
+                                    onClick={() => remove(c)}
+                                  >
+                                    <Trash2 />
+                                  </button>
+                                </div>
+                              </td>
+                            )}
                           </tr>
                         ))
                       : leads.map((r) => (
                           <tr key={r.id}>
                             <td>
-                              <button
-                                onClick={() =>
-                                  setEdit({ kind: "lead", lead: r })
-                                }
-                              >
-                                #{r.id} · {r.product ? "Tư vấn mua" : "Thu mua"}
-                              </button>
+                              {preview ? (
+                                <strong>
+                                  #{r.id} ·{" "}
+                                  {r.product ? "Tư vấn mua" : "Thu mua"}
+                                </strong>
+                              ) : (
+                                <button
+                                  onClick={() =>
+                                    setEdit({ kind: "lead", lead: r })
+                                  }
+                                >
+                                  #{r.id} ·{" "}
+                                  {r.product ? "Tư vấn mua" : "Thu mua"}
+                                </button>
+                              )}
                               <small>{r.title || r.details}</small>
                             </td>
                             <td>
-                              <a href={"tel:" + r.phone}>{r.phone}</a>
+                              {preview ? (
+                                "—"
+                              ) : (
+                                <a href={"tel:" + r.phone}>{r.phone}</a>
+                              )}
                             </td>
                             <td>
                               {new Date(
@@ -449,15 +496,17 @@ export function Admin({ brand }: { brand: string }) {
                                 {r.status}
                               </span>
                             </td>
-                            <td>
-                              <button
-                                onClick={() =>
-                                  setEdit({ kind: "lead", lead: r })
-                                }
-                              >
-                                Chi tiết
-                              </button>
-                            </td>
+                            {!preview && (
+                              <td>
+                                <button
+                                  onClick={() =>
+                                    setEdit({ kind: "lead", lead: r })
+                                  }
+                                >
+                                  Chi tiết
+                                </button>
+                              </td>
+                            )}
                           </tr>
                         ))}
                 </tbody>
