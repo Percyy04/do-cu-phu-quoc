@@ -127,7 +127,13 @@ export function StoreSidebar({
                     href={href(target)}
                     onClick={(event) => go(target, event)}
                   >
-                    <img src={item.images[0]} alt="" loading="lazy" />
+                    <img
+                      src={item.images[0]}
+                      alt=""
+                      width={64}
+                      height={64}
+                      loading="lazy"
+                    />
                     <div>
                       <span className="bt-recent-name">{item.name}</span>
                       <strong>{money(item.price)}</strong>

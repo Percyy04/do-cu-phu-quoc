@@ -23,7 +23,13 @@ export function ArticleCardGrid({
               href={href(target)}
               onClick={(event) => onRouteClick(onNavigate, target, event)}
             >
-              <img src={post.image} alt={post.imageAlt} loading="lazy" />
+              <img
+                src={post.image}
+                alt={post.imageAlt}
+                width={380}
+                height={240}
+                loading="lazy"
+              />
             </a>
             <div className="bt-news-body">
               <small>

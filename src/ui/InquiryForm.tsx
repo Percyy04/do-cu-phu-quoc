@@ -3,6 +3,7 @@ import { MessageCircle } from "lucide-react";
 import { brand } from "./brand.ts";
 import { zalo } from "./contact.ts";
 import { copyTextReliable } from "./useCart.ts";
+import { TurnstileWidget } from "./TurnstileWidget.tsx";
 
 export function InquiryForm({
   product,
@@ -12,11 +13,13 @@ export function InquiryForm({
   preview: boolean;
 }) {
   const [status, setStatus] = useState<
-    "idle" | "pending" | "error" | "unavailable" | "sent"
+    "idle" | "pending" | "error" | "captcha" | "rate_limited" | "unavailable" | "sent"
   >("idle");
   const [phoneError, setPhoneError] = useState("");
   const [sentMessage, setSentMessage] = useState("");
   const [copied, setCopied] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileReset, setTurnstileReset] = useState(0);
 
   async function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -32,6 +35,10 @@ export function InquiryForm({
       return;
     }
     setPhoneError("");
+    if (!turnstileToken) {
+      setStatus("captcha");
+      return;
+    }
     setStatus("pending");
     try {
       const detailsText = String(data.get("details") ?? "").trim();
@@ -42,6 +49,7 @@ export function InquiryForm({
           phone: normalizedPhone,
           product: product ?? null,
           details: detailsText,
+          "cf-turnstile-response": turnstileToken,
         }),
       });
       if (response.status === 201) {
@@ -51,11 +59,18 @@ export function InquiryForm({
         setSentMessage(summary);
         setCopied(false);
         setStatus("sent");
+      } else if (response.status === 403) {
+        setStatus("captcha");
+      } else if (response.status === 429) {
+        setStatus("rate_limited");
       } else {
         setStatus(response.status === 400 && product ? "unavailable" : "error");
       }
     } catch {
       setStatus("error");
+    } finally {
+      setTurnstileToken("");
+      setTurnstileReset((n) => n + 1);
     }
   }
 
@@ -129,9 +144,24 @@ export function InquiryForm({
       </label>
       {phoneError && <p role="alert">{phoneError}</p>}
       <small>Cửa hàng dùng thông tin này để liên hệ về yêu cầu của bạn.</small>
+      <TurnstileWidget
+        action="inquiry"
+        resetKey={turnstileReset}
+        onToken={setTurnstileToken}
+      />
+      {status === "captcha" && (
+        <p role="alert">
+          Xác minh bảo mật chưa hoàn tất hoặc đã hết hạn. Vui lòng thử lại.
+        </p>
+      )}
       {status === "error" && (
         <p role="alert">
           Chưa gửi được yêu cầu. Kiểm tra thông tin hoặc thử lại sau.
+        </p>
+      )}
+      {status === "rate_limited" && (
+        <p role="alert">
+          Bạn gửi hơi nhanh, vui lòng thử lại sau ít phút.
         </p>
       )}
       {status === "unavailable" && (

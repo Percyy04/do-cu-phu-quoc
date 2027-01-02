@@ -1,0 +1,69 @@
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "do-cu-phu-quoc",
+	"main": "worker/index.ts",
+	"compatibility_date": "2026-12-17",
+	"assets": {
+		"directory": "./dist",
+		"binding": "ASSETS",
+		"not_found_handling": "single-page-application",
+		"run_worker_first": [
+			"/*",
+			"!/assets/*",
+			"!/*.webp",
+			"!/*.svg",
+			"!/*.png",
+			"!/*.jpg",
+			"!/*.ico",
+			"!/robots.txt",
+			"!/llms.txt",
+			"!/do-cu"
+		]
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "do-cu-phu-quoc-db",
+			"database_id": "7a04d861-3ce3-4fdb-a284-100ab769ebd5",
+			"migrations_dir": "migrations"
+		}
+	],
+	"r2_buckets": [
+		{
+			"binding": "IMAGES",
+			"bucket_name": "do-cu-phu-quoc-images"
+		}
+	],
+	"ratelimits": [
+		{
+			"name": "REQUESTS_LIMITER",
+			"namespace_id": "1001",
+			"simple": {
+				"limit": 10,
+				"period": 60
+			}
+		}
+	],
+	"triggers": {
+		"crons": [
+			"0 20 * * *"
+		]
+	},
+	"observability": {
+		"enabled": true,
+		"head_sampling_rate": 0.1,
+		"logs": {
+			"enabled": true,
+			"head_sampling_rate": 0.1,
+			"invocation_logs": true
+		},
+		"traces": {
+			"enabled": true,
+			"head_sampling_rate": 0.1
+		}
+	},
+	"vars": {
+		"TURNSTILE_HOSTNAMES": "do-cu-phu-quoc.dtphat2k4.workers.dev",
+		"SITE_INDEXABLE": "false"
+	}
+}

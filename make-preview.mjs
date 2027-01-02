@@ -10,6 +10,7 @@ const { output } = await build({
 let js = output.find((o) => o.type === "chunk").code;
 let css = output.find((o) => o.fileName.endsWith("css")).source;
 for (const file of [
+  "logo.webp",
   "banner.webp",
   "fridge.webp",
   "washer.webp",

@@ -5,7 +5,14 @@
   "scripts": {
     "test": "node --test tests/*.mjs",
     "dev": "vite",
-    "build": "tsc && vite build",
+    "dev:cf": "wrangler dev",
+    "typecheck": "tsc && tsc -p tsconfig.worker.json",
+    "build": "tsc && tsc -p tsconfig.worker.json && vite build",
+    "deploy": "npm run build && wrangler deploy",
+    "db:migrate:local": "wrangler d1 migrations apply do-cu-phu-quoc-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply do-cu-phu-quoc-db --remote",
+    "export:d1": "node scripts/export-sqlite-to-d1.mjs",
+    "inbox:remote": "wrangler d1 execute do-cu-phu-quoc-db --remote --command \"SELECT id, phone, product, details, created FROM requests ORDER BY id DESC LIMIT 50\"",
     "start": "node server.ts",
     "inbox": "node inbox.ts",
     "standalone": "node make-preview.mjs"
@@ -13,7 +20,6 @@
   "license": "UNLICENSED",
   "type": "module",
   "dependencies": {
-    "@fontsource-variable/roboto": "^6.0.1",
     "@tailwindcss/vite": "^4.3.5",
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.6",
@@ -31,7 +37,8 @@
     "@types/react-dom": "^19.3.0",
     "prettier": "^3.10.3",
     "typescript": "^7.1.2",
-    "vite": "^8.4.6"
+    "vite": "^8.4.6",
+    "wrangler": "^4.177.0"
   },
   "private": true
 }

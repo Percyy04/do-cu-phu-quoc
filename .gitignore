@@ -2,5 +2,7 @@ node_modules/
 dist/
 .env*
 *.db*
+.wrangler/
+tmp-d1/
 
 __pycache__/

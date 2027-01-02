@@ -35,6 +35,7 @@ export function BuybackPage({
     <div className="bt-content-sidebar-layout">
       <div className="bt-main-column">
         <SectionBar
+          as="h1"
           title="THU MUA MÁY LẠNH, TỦ LẠNH, MÁY GIẶT & ĐỒ GIA DỤNG CŨ PHÚ QUỐC"
           icon={<RefreshCw size={18} />}
         />
@@ -84,6 +85,7 @@ export function AboutPage({
     <div className="bt-content-sidebar-layout">
       <article className="bt-main-column bt-reading">
         <SectionBar
+          as="h1"
           title={`GIỚI THIỆU ${brand.toUpperCase()}`}
           icon={<Award size={18} />}
         />
@@ -134,6 +136,7 @@ export function ProcessPage({
     <div className="bt-content-sidebar-layout">
       <div className="bt-main-column">
         <SectionBar
+          as="h1"
           title="QUY TRÌNH MUA BÁN & CÂU HỎI THƯỜNG GẶP"
           icon={<Clock size={18} />}
         />
@@ -178,6 +181,7 @@ export function ContactPage({
     <div className="bt-content-sidebar-layout">
       <div className="bt-main-column">
         <SectionBar
+          as="h1"
           title={`LIÊN HỆ ${brand.toUpperCase()}`}
           icon={<Phone size={18} />}
         />

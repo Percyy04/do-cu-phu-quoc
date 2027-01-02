@@ -1,0 +1,18 @@
+# Thu mua đồ cũ Trần Thảo
+
+> Cửa hàng thu mua và bán lại điện lạnh, nội thất, gia dụng và điện tử đã qua sử dụng tại Phú Quốc. Xem ảnh thật, giá niêm yết công khai, kiểm tra trực tiếp trước khi mua.
+
+## Thông tin cửa hàng
+- Địa chỉ: Ấp 7, Cây Thông Ngoài, Đặc khu Phú Quốc
+- Hotline / Zalo: 0982.631.746
+- Giờ làm việc: Thứ 2 – Chủ nhật, 08:00 – 18:30
+- Khu vực phục vụ: Dương Đông, An Thới, Cây Thông Ngoài, Cửa Lấp, Bãi Trường, Hàm Ninh, Gành Dầu
+
+## Trang chính
+- [Trang chủ](https://do-cu-phu-quoc.dtphat2k4.workers.dev/): Tổng quan dịch vụ, sản phẩm mới về và bảng giá tham khảo
+- [Sản phẩm đồ cũ](https://do-cu-phu-quoc.dtphat2k4.workers.dev/san-pham): Danh mục hàng thanh lý kèm giá và tình trạng
+- [Thu mua tận nơi](https://do-cu-phu-quoc.dtphat2k4.workers.dev/thu-mua): Gửi thông tin đồ cần thanh lý để nhận báo giá qua Zalo
+- [Giới thiệu](https://do-cu-phu-quoc.dtphat2k4.workers.dev/gioi-thieu): Thông tin cửa hàng và cam kết kiểm hàng
+- [Quy trình mua bán](https://do-cu-phu-quoc.dtphat2k4.workers.dev/quy-trinh): 4 bước thu mua, giao nhận và câu hỏi thường gặp
+- [Bài viết hữu ích](https://do-cu-phu-quoc.dtphat2k4.workers.dev/bai-viet): Bảng giá 2026 và kinh nghiệm mua/bán/bảo quản đồ cũ tại Phú Quốc
+- [Liên hệ](https://do-cu-phu-quoc.dtphat2k4.workers.dev/lien-he): Số điện thoại, Zalo và bản đồ Google Maps

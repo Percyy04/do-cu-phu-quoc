@@ -52,8 +52,9 @@ Các kỹ năng nằm trong `.agents/skills/` và chỉ dùng khi phát triển.
 | Ponytail | [dietrichgebert/ponytail](https://github.com/dietrichgebert/ponytail/tree/c01848810e995f356b91dfcf5d1d24fa8c5dda67/skills/ponytail) | MIT |
 | Impeccable | [pbakaus/impeccable](https://github.com/pbakaus/impeccable/tree/627cccb231eb9d83bd38ef8bcdbbae0fca7d3048/.agents/skills/impeccable) | Apache-2.0 |
 | UI UX Pro Max | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/336a501bafa5d34c3d91f39b45d35636d410252b/.claude/skills/ui-ux-pro-max) | MIT |
+| Agentic SEO (`seo`) | [Bhanunamikaze/Agentic-SEO-Skill](https://github.com/Bhanunamikaze/Agentic-SEO-Skill/tree/1f90376321eb94259fc453c535c022cd0a518f76) | MIT |
 
-Impeccable có thể tải engine và kiểm tra checksum ở lần chạy đầu. UI UX Pro Max cần Python 3.
+Impeccable có thể tải engine và kiểm tra checksum ở lần chạy đầu. UI UX Pro Max và Agentic SEO cần Python 3 (riêng một số script của `seo` cần cài thêm gói từ `.agents/skills/seo/requirements.txt`).
 
 ## Chạy với kho SQLite riêng
 
@@ -73,3 +74,37 @@ npm start
 Mở `http://localhost:3000` và `http://localhost:3000/admin`. Mật khẩu cần ít nhất 12 ký tự. Dùng `/healthz` để kiểm tra tiến trình. Khi sao lưu để chuyển máy hoặc migration, dừng máy chủ rồi sao chép file SQLite. File này chứa số điện thoại, yêu cầu, sản phẩm và ảnh đã tải lên, nên lưu riêng khỏi Git.
 
 Ở môi trường production, ứng dụng yêu cầu đường dẫn tuyệt đối cho `DB_PATH` và mật khẩu quản trị. Dùng ổ đĩa bền vững và đặt ứng dụng sau HTTPS. Chỉ dùng `TRUST_PROXY=1` khi có đúng một proxy tin cậy trước ứng dụng và cổng Node.js không truy cập trực tiếp từ Internet.
+
+## Triển khai trên Cloudflare Workers (Gói Free)
+
+Cấu hình nằm tại `wrangler.jsonc`, mã Worker nằm trong `worker/` và schema D1 nằm trong `migrations/`.
+
+```bash
+# 1. Đăng nhập Cloudflare
+npx wrangler login
+
+# 2. Tạo D1 database (lấy database_id điền vào wrangler.jsonc)
+npx wrangler d1 create do-cu-phu-quoc-db
+
+# 3. Tạo R2 bucket lưu ảnh sản phẩm
+npx wrangler r2 bucket create do-cu-phu-quoc-images
+
+# 4. Chạy migration schema + 10 danh mục mặc định
+npm run db:migrate:remote
+
+# 5. (Tùy chọn) Chuyển dữ liệu từ requests.db hiện có lên D1 + R2
+npm run export:d1
+npx wrangler d1 execute do-cu-phu-quoc-db --remote --file tmp-d1/import.sql
+# Windows: .\tmp-d1\upload-r2.ps1   |   macOS/Linux: bash tmp-d1/upload-r2.sh
+# Xóa thư mục tmp-d1/ sau khi hoàn tất để tránh lưu dữ liệu khách trên máy.
+
+# 6. Đặt mật khẩu quản trị (tối thiểu 12 ký tự)
+npx wrangler secret put ADMIN_PASSWORD
+
+# 7. Build và triển khai
+npm run deploy
+```
+
+Xem 50 yêu cầu gần nhất trên production bằng `npm run inbox:remote`. Chạy thử cục bộ với `npm run db:migrate:local` rồi `npm run dev:cf`.
+
+> Trước khi triển khai tự động qua GitHub Actions (`.github/workflows/deploy-cloudflare.yml`), thêm `CLOUDFLARE_API_TOKEN` và `CLOUDFLARE_ACCOUNT_ID` vào Repository Secrets rồi bỏ comment phần `push` trong file workflow.

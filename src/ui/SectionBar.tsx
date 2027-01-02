@@ -4,6 +4,7 @@ import { ChevronRight } from "lucide-react";
 export function SectionBar({
   title,
   id,
+  as: Heading = "h2",
   icon,
   moreHref,
   moreLabel = "Xem tất cả",
@@ -11,6 +12,7 @@ export function SectionBar({
 }: {
   title: string;
   id?: string;
+  as?: "h1" | "h2";
   icon?: ReactNode;
   moreHref?: string;
   moreLabel?: string;
@@ -18,14 +20,14 @@ export function SectionBar({
 }) {
   return (
     <div className="bt-section-bar">
-      <h2 id={id} className="bt-section-ribbon">
+      <Heading id={id} className="bt-section-ribbon">
         {icon && (
           <span className="bt-section-icon" aria-hidden="true">
             {icon}
           </span>
         )}
         <span>{title}</span>
-      </h2>
+      </Heading>
       {moreHref && (
         <a
           className="bt-section-more"

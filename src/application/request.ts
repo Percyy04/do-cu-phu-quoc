@@ -5,9 +5,9 @@ export type Inquiry = {
   details: string;
 };
 export interface Inbox {
-  save: (request: Inquiry) => void;
+  save: (request: Inquiry) => void | Promise<void>;
 }
-export function submit(
+export async function submit(
   input: unknown,
   products: readonly Product[],
   inbox: Inbox,
@@ -25,6 +25,6 @@ export function submit(
     product === null ? !details.trim() : !products.some((p) => p.id === product)
   )
     return false;
-  inbox.save({ phone, product: product!, details: details.trim() });
+  await inbox.save({ phone, product: product!, details: details.trim() });
   return true;
 }

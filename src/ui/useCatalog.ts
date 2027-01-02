@@ -9,13 +9,15 @@ export function useCatalog(preview?: Product[]) {
     status: preview ? "ready" : "loading",
   });
   const request = useRef<AbortController>(null);
+  const lastFetchedAt = useRef(0);
   const refresh = useCallback(async () => {
     request.current?.abort();
     const controller = new AbortController();
     request.current = controller;
+    lastFetchedAt.current = Date.now();
     try {
       const response = await fetch("/api/products", {
-        cache: "no-store",
+        cache: "no-cache",
         signal: controller.signal,
       });
       if (!response.ok) throw new Error("Catalog unavailable");
@@ -35,10 +37,13 @@ export function useCatalog(preview?: Product[]) {
   useEffect(() => {
     if (preview) return;
     void refresh();
-    window.addEventListener("focus", refresh);
+    const onFocus = () => {
+      if (Date.now() - lastFetchedAt.current >= 2_000) void refresh();
+    };
+    window.addEventListener("focus", onFocus);
     return () => {
       request.current?.abort();
-      window.removeEventListener("focus", refresh);
+      window.removeEventListener("focus", onFocus);
     };
   }, [preview, refresh]);
 

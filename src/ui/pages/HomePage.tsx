@@ -82,7 +82,7 @@ export function HomePage({
       <section className="bt-section" aria-labelledby="sec-services">
         <SectionBar
           id="sec-services"
-          title={`DỊCH VỤ MUA BÁN & THU MUA ${brand.toUpperCase()}`}
+          title={`DỊCH VỤ TẠI ${brand.toUpperCase()}`}
           icon={<RefreshCw size={18} />}
           moreHref={href("/thu-mua")}
           onMoreClick={() => onNavigate("/thu-mua")}
@@ -95,7 +95,13 @@ export function HomePage({
                 href={href(card.path)}
                 onClick={(event) => onRouteClick(onNavigate, card.path, event)}
               >
-                <img src={card.image} alt={card.title} loading="lazy" />
+                <img
+                  src={card.image}
+                  alt={card.title}
+                  width={380}
+                  height={240}
+                  loading="lazy"
+                />
               </a>
               <div className="bt-service-body">
                 <h3>
@@ -171,7 +177,13 @@ export function HomePage({
             <article key={adv.title} className="bt-adv-card">
               <h3>{adv.title}</h3>
               <p>{adv.body}</p>
-              <img src={adv.image} alt="" loading="lazy" />
+              <img
+                src={adv.image}
+                alt={adv.title}
+                width={380}
+                height={320}
+                loading="lazy"
+              />
             </article>
           ))}
         </div>
@@ -206,6 +218,8 @@ export function HomePage({
             <img
               src="/repair.webp"
               alt={`Kho hàng và dịch vụ thu mua ${brand}`}
+              width={1536}
+              height={698}
               loading="lazy"
             />
           </div>

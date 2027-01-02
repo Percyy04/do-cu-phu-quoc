@@ -14,8 +14,8 @@ export function createApi(
   const db = connect(path);
   const service = manage(db.repo);
   const api = express();
-  api.get("/api/products", (_, res) =>
-    res.json(db.repo.list().filter((p) => p.status !== "Ẩn")),
+  api.get("/api/products", async (_, res) =>
+    res.json((await db.repo.list()).filter((p) => p.status !== "Ẩn")),
   );
   api.get("/api/images/:id", (req, res) => {
     const body = db.image(req.path);
@@ -26,10 +26,10 @@ export function createApi(
     "/api/requests",
     rateLimit({ windowMs: 60000, limit: 10 }),
     express.json({ limit: "8kb" }),
-    (req, res) => {
-      const ok = submit(
+    async (req, res) => {
+      const ok = await submit(
         req.body,
-        db.repo.list().filter((p) => p.status === "Còn hàng"),
+        (await db.repo.list()).filter((p) => p.status === "Còn hàng"),
         db.inbox,
       );
       res.sendStatus(ok ? 201 : 400);
@@ -37,7 +37,7 @@ export function createApi(
   );
   const admin = protectedRouter(password);
   admin.use(express.json({ limit: "32kb" }));
-  admin.get("/", (_, res) => res.json(service.dashboard()));
+  admin.get("/", async (_, res) => res.json(await service.dashboard()));
   admin.post(
     "/images",
     express.raw({
@@ -62,24 +62,24 @@ export function createApi(
       res.json({ url: db.upload(body) });
     },
   );
-  admin.post("/products", (req, res) => {
-    service.save(req.body);
+  admin.post("/products", async (req, res) => {
+    await service.save(req.body);
     res.sendStatus(201);
   });
-  admin.put("/products/:id", (req, res) => {
-    service.save(req.body, req.params.id);
+  admin.put("/products/:id", async (req, res) => {
+    await service.save(req.body, req.params.id);
     res.sendStatus(204);
   });
-  admin.delete("/products/:id", (req, res) => {
-    service.remove(req.params.id);
+  admin.delete("/products/:id", async (req, res) => {
+    await service.remove(req.params.id);
     res.sendStatus(204);
   });
-  admin.post("/categories", (req, res) => {
-    service.category(req.body);
+  admin.post("/categories", async (req, res) => {
+    await service.category(req.body);
     res.sendStatus(204);
   });
-  admin.put("/requests/:id", (req, res) => {
-    service.follow(Number(req.params.id), req.body);
+  admin.put("/requests/:id", async (req, res) => {
+    await service.follow(Number(req.params.id), req.body);
     res.sendStatus(204);
   });
   api.use("/api/admin", admin);

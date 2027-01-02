@@ -89,7 +89,13 @@ export function HeroSlider({
             </div>
           </div>
           <div className="bt-hero-media">
-            <img src={slide.image} alt="" />
+            <img
+              src={slide.image}
+              alt={slide.title}
+              width={640}
+              height={320}
+              fetchPriority={index === 0 ? "high" : undefined}
+            />
           </div>
         </div>
 

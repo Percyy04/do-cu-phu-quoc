@@ -145,7 +145,7 @@ export function ProductDetailPage({
             >
               {item.status === "Còn hàng" ? item.condition : item.status}
             </span>
-            <img src={photo} alt={item.name} />
+            <img src={photo} alt={item.name} width={520} height={420} />
             <button
               type="button"
               className="bt-zoom-btn"
@@ -164,7 +164,12 @@ export function ProductDetailPage({
                   aria-pressed={photo === image}
                   onClick={() => setSelectedImage(image)}
                 >
-                  <img src={image} alt={`Ảnh ${idx + 1} của ${item.name}`} />
+                  <img
+                    src={image}
+                    alt={`Ảnh ${idx + 1} của ${item.name}`}
+                    width={72}
+                    height={72}
+                  />
                 </button>
               ))}
             </div>
@@ -357,7 +362,7 @@ export function ProductDetailPage({
             >
               <X size={22} />
             </button>
-            <img src={photo} alt={item.name} />
+            <img src={photo} alt={item.name} width={520} height={420} />
           </div>
         </div>
       )}

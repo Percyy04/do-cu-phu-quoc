@@ -43,6 +43,21 @@
   height: 30px;
   color: #48d79f;
 }
+.admin-logo {
+  border-radius: 50%;
+  background: #ffffff;
+  object-fit: cover;
+  flex: none;
+}
+.admin h3 .admin-logo {
+  width: 38px;
+  height: 38px;
+}
+.login .admin-logo {
+  width: 56px;
+  height: 56px;
+  margin-inline: auto;
+}
 .admin aside small {
   color: #91b7a9;
   font-size: 11px;

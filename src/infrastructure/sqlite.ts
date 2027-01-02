@@ -23,12 +23,13 @@ export function connect(
       throw error;
     }
   }
-  const save = (p: Product) =>
+  const save = (p: Product) => {
     db
       .prepare(
         "INSERT INTO products VALUES (?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data",
       )
       .run(p.id, JSON.stringify(p));
+  };
   atomic(() => {
     db.exec(`CREATE TABLE IF NOT EXISTS requests(id INTEGER PRIMARY KEY, phone TEXT, product TEXT, details TEXT, created TEXT DEFAULT CURRENT_TIMESTAMP);
  CREATE TABLE IF NOT EXISTS categories(name TEXT PRIMARY KEY);
@@ -107,10 +108,11 @@ export function connect(
   return {
     repo,
     inbox: {
-      save: (row: { phone: string; product: string | null; details: string }) =>
+      save: (row: { phone: string; product: string | null; details: string }) => {
         db
           .prepare("INSERT INTO requests(phone,product,details) VALUES (?,?,?)")
-          .run(row.phone, row.product, row.details),
+          .run(row.phone, row.product, row.details);
+      },
     },
     upload(body: Buffer) {
       cleanup();

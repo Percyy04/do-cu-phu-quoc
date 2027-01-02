@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { TurnstileWidget } from "./TurnstileWidget.tsx";
 import {
   ArrowLeft,
   Check,
@@ -47,6 +48,8 @@ export function CartPage({
   const [note, setNote] = useState("");
   const [copied, setCopied] = useState(false);
   const [savedNotice, setSavedNotice] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileReset, setTurnstileReset] = useState(0);
 
   const customer = {
     name,
@@ -72,9 +75,9 @@ export function CartPage({
     const ok = await copyMessage();
 
     const normalized = customerPhone.replace(/[\s.-]/g, "");
-    if (!preview && /^0[35789][0-9]{8}$/.test(normalized)) {
+    if (!preview && /^0[35789][0-9]{8}$/.test(normalized) && turnstileToken) {
       try {
-        await fetch("/api/requests", {
+        const res = await fetch("/api/requests", {
           method: "POST",
           keepalive: true,
           headers: { "Content-Type": "application/json" },
@@ -82,16 +85,22 @@ export function CartPage({
             phone: normalized,
             product: null,
             details: message.slice(0, 600),
+            "cf-turnstile-response": turnstileToken,
           }),
         });
-        setSavedNotice(
-          ok
-            ? "Đã lưu đơn & sao chép sẵn nội dung giỏ hàng! Khi Zalo mở ra, bạn chỉ cần Dán (Paste) và gửi."
-            : "Đã lưu thông tin đơn hàng và mở Zalo để bạn nhắn tin tới cửa hàng.",
-        );
-        return;
+        if (res.status === 201) {
+          setSavedNotice(
+            ok
+              ? "Đã lưu đơn & sao chép sẵn nội dung giỏ hàng! Khi Zalo mở ra, bạn chỉ cần Dán (Paste) và gửi."
+              : "Đã lưu thông tin đơn hàng và mở Zalo để bạn nhắn tin tới cửa hàng.",
+          );
+          return;
+        }
       } catch {
         // Opening Zalo still succeeds.
+      } finally {
+        setTurnstileToken("");
+        setTurnstileReset((n) => n + 1);
       }
     }
     setSavedNotice(
@@ -198,6 +207,14 @@ export function CartPage({
             <span>Tổng tạm tính</span>
             <strong>{money(subtotal)}</strong>
           </div>
+
+          {!preview && (
+            <TurnstileWidget
+              action="inquiry"
+              resetKey={turnstileReset}
+              onToken={setTurnstileToken}
+            />
+          )}
 
           {savedNotice && (
             <p className="bt-inline-notice" role="status">

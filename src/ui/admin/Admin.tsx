@@ -66,6 +66,18 @@ export function Admin({ brand }: { brand: string }) {
       .catch(() => {});
     return () => window.removeEventListener("expired", reset);
   }, []);
+  const loggedIn = Boolean(data);
+  useEffect(() => {
+    if (!loggedIn) return;
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        call<Dashboard>()
+          .then(setData)
+          .catch(() => {});
+      }
+    }, 60_000);
+    return () => window.clearInterval(timer);
+  }, [loggedIn]);
   async function login(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     try {
@@ -83,7 +95,7 @@ export function Admin({ brand }: { brand: string }) {
     return (
       <div className="admin login">
         <form onSubmit={login}>
-          <RefreshCw />
+          <img className="admin-logo" src="/logo.webp" alt="" width={56} height={56} />
           <h2>{brand}</h2>
           <label>
             Mật khẩu quản trị
@@ -156,7 +168,7 @@ export function Admin({ brand }: { brand: string }) {
     <div className="admin">
       <aside>
         <h3>
-          <RefreshCw />
+          <img className="admin-logo" src="/logo.webp" alt="" width={38} height={38} />
           {brand}
         </h3>
         <small>QUẢN TRỊ CỬA HÀNG</small>

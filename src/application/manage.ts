@@ -23,33 +23,35 @@ const update = z.object({
   status: z.enum(workflow),
   note: z.string().trim().max(1500),
 });
+type MaybePromise<T> = T | Promise<T>;
 export interface Repository {
-  list(): Product[];
-  categories(): string[];
-  requests(): Lead[];
-  hasImage(url: string): boolean;
-  save(product: Product): void;
-  remove(id: string): void;
-  category(previous: string, next: string): void;
-  follow(id: number, data: Pick<Lead, "status" | "note">): boolean;
+  list(): MaybePromise<Product[]>;
+  categories(): MaybePromise<string[]>;
+  requests(): MaybePromise<Lead[]>;
+  hasImage(url: string): MaybePromise<boolean>;
+  save(product: Product): MaybePromise<void>;
+  remove(id: string): MaybePromise<void>;
+  category(previous: string, next: string): MaybePromise<void>;
+  follow(id: number, data: Pick<Lead, "status" | "note">): MaybePromise<boolean>;
 }
 export class Invalid extends Error {}
 export function manage(repo: Repository) {
-  function existing(id: string) {
-    const product = repo.list().find((p) => p.id === id);
+  async function existing(id: string) {
+    const product = (await repo.list()).find((p) => p.id === id);
     if (!product) throw new Invalid("Sản phẩm không còn tồn tại.");
     return product;
   }
   return {
-    dashboard(): Dashboard {
-      return {
-        products: repo.list(),
-        categories: repo.categories(),
-        requests: repo.requests(),
-      };
+    async dashboard(): Promise<Dashboard> {
+      const [products, categories, requests] = await Promise.all([
+        repo.list(),
+        repo.categories(),
+        repo.requests(),
+      ]);
+      return { products, categories, requests };
     },
-    save(input: unknown, id?: string) {
-      if (id) existing(id);
+    async save(input: unknown, id?: string) {
+      if (id) await existing(id);
       const data = item.parse(input);
       const cats = [
         ...new Set(
@@ -60,33 +62,35 @@ export function manage(repo: Repository) {
               : [],
         ),
       ];
-      const existingCats = repo.categories();
+      const existingCats = await repo.categories();
       if (!cats.length || cats.some((c) => !existingCats.includes(c)))
         throw new Invalid("Chọn ít nhất một danh mục hiện có.");
-      if (
-        data.images.some((url) => !repo.hasImage(url)) ||
-        new Set(data.images).size !== data.images.length
-      )
+      const uniqueImages = new Set(data.images).size === data.images.length;
+      if (!uniqueImages) throw new Invalid("Ảnh không hợp lệ hoặc trùng lặp.");
+      const checks = await Promise.all(
+        data.images.map((url) => repo.hasImage(url)),
+      );
+      if (checks.some((ok) => !ok))
         throw new Invalid("Ảnh không hợp lệ hoặc trùng lặp.");
-      repo.save({
+      await repo.save({
         ...data,
         category: cats[0],
         categories: cats,
         id: id ?? crypto.randomUUID(),
       });
     },
-    remove(id: string) {
-      existing(id);
-      repo.remove(id);
+    async remove(id: string) {
+      await existing(id);
+      await repo.remove(id);
     },
-    category(input: unknown) {
+    async category(input: unknown) {
       const { previous, next } = z
         .object({
           previous: z.union([z.literal(""), label]),
           next: z.union([z.literal(""), label]),
         })
         .parse(input);
-      const names = repo.categories();
+      const names = await repo.categories();
       if ((!previous && !next) || (previous && !names.includes(previous)))
         throw new Invalid("Danh mục không hợp lệ.");
       if (
@@ -97,13 +101,13 @@ export function manage(repo: Repository) {
         throw new Invalid("Danh mục đã tồn tại.");
       if (
         !next &&
-        repo.list().some((p) => productCategories(p).includes(previous))
+        (await repo.list()).some((p) => productCategories(p).includes(previous))
       )
         throw new Invalid("Chuyển sản phẩm sang danh mục khác trước khi xóa.");
-      repo.category(previous, next);
+      await repo.category(previous, next);
     },
-    follow(id: number, input: unknown) {
-      if (!Number.isSafeInteger(id) || !repo.follow(id, update.parse(input)))
+    async follow(id: number, input: unknown) {
+      if (!Number.isSafeInteger(id) || !(await repo.follow(id, update.parse(input))))
         throw new Invalid("Không tìm thấy yêu cầu.");
     },
   };
