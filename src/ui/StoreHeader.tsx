@@ -5,7 +5,6 @@ import {
   Menu,
   MessageCircle,
   Phone,
-  RefreshCw,
   Search,
   ShoppingBag,
   Trash2,
@@ -178,9 +177,7 @@ export function StoreHeader({
           </button>
 
           <a className="bt-brand" href={href("/")} onClick={(event) => go("/", event)}>
-            <span className="bt-brand-mark" aria-hidden="true">
-              <RefreshCw size={24} strokeWidth={2.6} />
-            </span>
+            <img className="bt-brand-mark" src="/logo-tran-thao.webp" alt="" width={64} height={64} />
             <span className="bt-brand-text">
               <strong>{brand}</strong>
               <small>Thu mua &amp; Thanh lý đồ cũ tại Phú Quốc</small>

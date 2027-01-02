@@ -9,7 +9,10 @@ const { output } = await build({
 });
 let js = output.find((o) => o.type === "chunk").code;
 let css = output.find((o) => o.fileName.endsWith("css")).source;
+let template = readFileSync("index.html", "utf8");
 for (const file of [
+  "logo-tran-thao.webp",
+  "favicon-tran-thao.webp",
   "banner.webp",
   "fridge.webp",
   "washer.webp",
@@ -29,8 +32,9 @@ for (const file of [
     readFileSync("public/" + file, "base64");
   js = js.replaceAll("/" + file, data);
   css = css.replaceAll("/" + file, data);
+  template = template.replaceAll("/" + file, data);
 }
-const html = readFileSync("index.html", "utf8").replace(
+const html = template.replace(
   '<script type="module" src="/src/main.tsx"></script>',
   () =>
     "<style>" +
