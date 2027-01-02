@@ -2,6 +2,7 @@ import type { Product } from "../domain/catalog.ts";
 import type { Article } from "./articles.ts";
 import { brand, brandLogo } from "./brand.ts";
 import { address, geo, map, phone } from "./contact.ts";
+import { processFaqs } from "./data/storeContent.ts";
 import { navigation } from "./storeRoutes.ts";
 
 export type SeoConfig = {
@@ -16,13 +17,13 @@ export type StoreSnapshot = { path: string; items: Product[]; seo: SeoConfig };
 const descriptions: Record<string, string> = {
   "/": "Mua bán và thu mua nội thất, gia dụng và điện máy đã qua sử dụng tại Phú Quốc. Gọi hoặc nhắn Zalo để hẹn xem đồ và trao đổi giá.",
   "/thu-mua":
-    "Cần bán đồ cũ ở Phú Quốc? Gửi ảnh, tình trạng và khu vực qua Zalo 0982631746 để cửa hàng trao đổi về giá và hẹn xem.",
+    "Thu mua máy lạnh, tủ lạnh, máy giặt, nội thất, đồ quán ăn và homestay cũ tận nơi tại Phú Quốc. Gửi ảnh qua Zalo 0982631746 để hẹn xem và định giá.",
   "/san-pham":
     "Xem danh mục đồ cũ tại Phú Quốc, so sánh giá, tình trạng và khu vực trước khi hẹn xem.",
   "/quy-trinh":
-    "Tìm hiểu các bước mua, gửi đồ cần thanh lý và hẹn xem hàng với cửa hàng tại Phú Quốc.",
+    "Quy trình 4 bước mua bán, thu mua đồ cũ tận nơi và giải đáp câu hỏi thường gặp tại Phú Quốc. Minh bạch giá, xem hàng trực tiếp trước khi chốt.",
   "/gioi-thieu":
-    "Tìm hiểu cửa hàng Thu mua đồ cũ Trần Thảo tại Phú Quốc và các nhóm hàng đã qua sử dụng.",
+    "Thu mua đồ cũ Trần Thảo mua bán và thu mua đồ cũ, điện lạnh, gia dụng, nội thất tại Ấp 7, Cây Thông Ngoài, Phú Quốc. Gọi/Zalo 0982.631.746 để hẹn xem hàng.",
   "/lien-he": `Liên hệ Thu mua đồ cũ Trần Thảo tại ${address}. Gọi hoặc nhắn Zalo ${phone} để hẹn xem đồ.`,
   "/bai-viet":
     "Hướng dẫn kiểm tra đồ cũ, chuẩn bị đồ cần thanh lý và hẹn giao nhận tại Phú Quốc.",
@@ -91,6 +92,46 @@ export function pageSeo(
         addressCountry: "VN",
       },
     });
+    if (path === "/gioi-thieu") {
+      graph.push({
+        "@type": "AboutPage",
+        name: title,
+        description,
+        url: canonical,
+        about: { "@id": storeId },
+        mainEntity: { "@id": storeId },
+      });
+    }
+    if (path === "/thu-mua") {
+      graph.push({
+        "@type": "Service",
+        name: `Thu mua đồ cũ tận nơi tại Phú Quốc — ${brand}`,
+        serviceType: "Thu mua đồ cũ tận nơi",
+        description,
+        url: canonical,
+        areaServed: { "@type": "Place", name: "Phú Quốc" },
+        provider: { "@id": storeId },
+      });
+    }
+    if (path === "/quy-trinh") {
+      graph.push(
+        {
+          "@type": "WebPage",
+          name: title,
+          description,
+          url: canonical,
+          about: { "@id": storeId },
+        },
+        {
+          "@type": "FAQPage",
+          mainEntity: processFaqs.map(([q, a]) => ({
+            "@type": "Question",
+            name: q,
+            acceptedAnswer: { "@type": "Answer", text: a },
+          })),
+        },
+      );
+    }
     if (path !== "/") {
       const parts = [{ name: "Trang chủ", item: config.origin + "/" }];
       if (item)

@@ -3,6 +3,7 @@ import { brandLogo } from "../brand.ts";
 import { address, displayPhone, telephone } from "../contact.ts";
 import { serviceAreas } from "../data/storeContent.ts";
 import { catalogPath, onRouteClick } from "../storeRoutes.ts";
+import { GoogleMap } from "./GoogleMap.tsx";
 
 export function StoreFooter({
   brand,
@@ -143,14 +144,7 @@ export function StoreFooter({
           </div>
         </div>
 
-        <div className="bt-footer-map">
-          <iframe
-            title={`Bản đồ cửa hàng ${brand}`}
-            src="https://maps.google.com/maps?q=10.23723316192627,103.98365783691406&z=15&output=embed"
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-          />
-        </div>
+        <GoogleMap brand={brand} variant="footer" />
 
         <div className="bt-copyright">
           <div className="wrap">

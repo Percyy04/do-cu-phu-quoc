@@ -238,3 +238,15 @@ export const faqs = [
     "Bạn thêm món vào giỏ hàng rồi bấm Thanh toán — hệ thống sẽ sao chép sẵn tin nhắn chi tiết giỏ hàng và mở Zalo để bạn dán gửi thẳng cho chủ cửa hàng.",
   ],
 ] as const;
+
+export const processFaqs = [
+  ...faqs,
+  [
+    "Chi phí vận chuyển và tháo lắp tính như thế nào?",
+    "Tùy loại đồ, khoảng cách khu vực tại Phú Quốc và điều kiện tháo lắp (ví dụ máy lạnh hoặc tủ lớn ở lầu cao), cửa hàng sẽ báo rõ và thống nhất với bạn trước khi giao nhận.",
+  ],
+  [
+    "Tôi muốn thanh lý nhiều món cho quán ăn hoặc homestay thì làm sao?",
+    `Bạn chụp ảnh tổng thể và danh sách các món chính gửi qua Zalo ${displayPhone} hoặc mục Thu mua để cửa hàng trao đổi và hẹn lịch xem trực tiếp tại chỗ.`,
+  ],
+] as const;

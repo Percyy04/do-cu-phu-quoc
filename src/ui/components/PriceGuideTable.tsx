@@ -41,7 +41,7 @@ export function PriceGuideTable({
                 </td>
                 <td data-label="Mặt hàng">{row.item}</td>
                 <td className="bt-price-col" data-label="Giá bán tham khảo">
-                  {row.sellRange}
+                  {row.sellRange.replace(/ ₫/g, "\u00a0₫")}
                 </td>
                 <td data-label="Thu mua tận nơi">{row.buyRange}</td>
               </tr>

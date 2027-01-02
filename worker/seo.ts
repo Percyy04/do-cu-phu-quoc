@@ -1,6 +1,7 @@
 import { brand, brandLogo } from "../src/ui/brand.ts";
 import { articles } from "../src/ui/articles.ts";
 import { address, map } from "../src/ui/contact.ts";
+import { processFaqs } from "../src/ui/data/storeContent.ts";
 import type { Product } from "../src/domain/catalog.ts";
 
 export interface PageSeo {
@@ -35,18 +36,18 @@ const STATIC_PUBLIC_PAGES: Record<
   "/thu-mua": {
     title: `Thu mua đồ cũ tận nơi | ${brand}`,
     description:
-      "Thu mua máy lạnh, tủ lạnh, máy giặt, nội thất, đồ quán ăn và homestay cũ tận nơi tại Phú Quốc. Báo giá nhanh qua Zalo.",
+      "Thu mua máy lạnh, tủ lạnh, máy giặt, nội thất, đồ quán ăn và homestay cũ tận nơi tại Phú Quốc. Gửi ảnh qua Zalo 0982.631.746 để hẹn xem và định giá.",
     breadcrumb: "Thu mua",
   },
   "/gioi-thieu": {
     title: `Giới thiệu | ${brand}`,
-    description: `${brand} chuyên mua bán và thu mua đồ cũ, điện lạnh, gia dụng và nội thất tại Đặc khu Phú Quốc.`,
+    description: `${brand} mua bán và thu mua đồ cũ, điện lạnh, gia dụng, nội thất tại Ấp 7, Cây Thông Ngoài, Phú Quốc. Gọi/Zalo 0982.631.746 để hẹn xem hàng.`,
     breadcrumb: "Giới thiệu",
   },
   "/quy-trinh": {
-    title: `Quy trình mua bán | ${brand}`,
+    title: `Quy trình mua bán & Câu hỏi thường gặp | ${brand}`,
     description:
-      "Quy trình 4 bước mua bán, thu mua đồ cũ và câu hỏi thường gặp tại Phú Quốc. Minh bạch, rõ ràng, thanh toán nhanh.",
+      "Quy trình 4 bước mua bán, thu mua đồ cũ tận nơi và giải đáp câu hỏi thường gặp tại Phú Quốc. Minh bạch giá, xem hàng trực tiếp trước khi chốt.",
     breadcrumb: "Quy trình mua bán",
   },
   "/bai-viet": {
@@ -243,13 +244,69 @@ export async function resolvePageSeo(
               url: `${origin}/`,
             },
           ]
-        : [
-            localBusinessNode(origin),
-            breadcrumb(origin, [
-              ["Trang chủ", "/"],
-              [staticPage.breadcrumb ?? staticPage.title, pathname],
-            ]),
-          ];
+        : pathname === "/gioi-thieu"
+          ? [
+              localBusinessNode(origin),
+              {
+                "@type": "AboutPage",
+                name: staticPage.title,
+                description: staticPage.description,
+                url: `${origin}${pathname}`,
+                about: { "@id": `${origin}/#store` },
+                mainEntity: { "@id": `${origin}/#store` },
+              },
+              breadcrumb(origin, [
+                ["Trang chủ", "/"],
+                [staticPage.breadcrumb ?? staticPage.title, pathname],
+              ]),
+            ]
+          : pathname === "/thu-mua"
+            ? [
+                localBusinessNode(origin),
+                {
+                  "@type": "Service",
+                  name: `Thu mua đồ cũ tận nơi tại Phú Quốc — ${brand}`,
+                  serviceType: "Thu mua đồ cũ tận nơi",
+                  description: staticPage.description,
+                  url: `${origin}${pathname}`,
+                  areaServed: { "@type": "Place", name: "Phú Quốc" },
+                  provider: { "@id": `${origin}/#store` },
+                },
+                breadcrumb(origin, [
+                  ["Trang chủ", "/"],
+                  [staticPage.breadcrumb ?? staticPage.title, pathname],
+                ]),
+              ]
+            : pathname === "/quy-trinh"
+              ? [
+                  localBusinessNode(origin),
+                  {
+                    "@type": "WebPage",
+                    name: staticPage.title,
+                    description: staticPage.description,
+                    url: `${origin}${pathname}`,
+                    about: { "@id": `${origin}/#store` },
+                  },
+                  {
+                    "@type": "FAQPage",
+                    mainEntity: processFaqs.map(([q, a]) => ({
+                      "@type": "Question",
+                      name: q,
+                      acceptedAnswer: { "@type": "Answer", text: a },
+                    })),
+                  },
+                  breadcrumb(origin, [
+                    ["Trang chủ", "/"],
+                    [staticPage.breadcrumb ?? staticPage.title, pathname],
+                  ]),
+                ]
+              : [
+                  localBusinessNode(origin),
+                  breadcrumb(origin, [
+                    ["Trang chủ", "/"],
+                    [staticPage.breadcrumb ?? staticPage.title, pathname],
+                  ]),
+                ];
     return {
       status: 200,
       title: staticPage.title,

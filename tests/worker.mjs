@@ -661,4 +661,37 @@ test("Worker SEO: sitemap.xml and resolvePageSeo handle visible/hidden products,
   assert.equal(artSeo.ogType, "article");
   assert.ok(artSeo.jsonLd.some((n) => n["@type"] === "Article"));
   assert.ok(artSeo.jsonLd.some((n) => n["@type"] === "BreadcrumbList"));
+
+  // /gioi-thieu returns AboutPage + HomeGoodsStore + BreadcrumbList
+  const aboutSeo = await resolvePageSeo(
+    new URL("https://example.test/gioi-thieu"),
+    lookup,
+    true,
+  );
+  assert.equal(aboutSeo.status, 200);
+  assert.equal(aboutSeo.canonical, "https://example.test/gioi-thieu");
+  assert.ok(aboutSeo.jsonLd.some((n) => n["@type"] === "AboutPage"));
+  assert.ok(aboutSeo.jsonLd.some((n) => n["@type"] === "HomeGoodsStore"));
+  assert.ok(aboutSeo.jsonLd.some((n) => n["@type"] === "BreadcrumbList"));
+
+  // /thu-mua returns Service + HomeGoodsStore + BreadcrumbList
+  const buybackSeo = await resolvePageSeo(
+    new URL("https://example.test/thu-mua"),
+    lookup,
+    true,
+  );
+  assert.equal(buybackSeo.status, 200);
+  assert.ok(buybackSeo.jsonLd.some((n) => n["@type"] === "Service"));
+  assert.ok(buybackSeo.jsonLd.some((n) => n["@type"] === "BreadcrumbList"));
+
+  // /quy-trinh returns WebPage + FAQPage + BreadcrumbList (never deprecated HowTo)
+  const processSeo = await resolvePageSeo(
+    new URL("https://example.test/quy-trinh"),
+    lookup,
+    true,
+  );
+  assert.equal(processSeo.status, 200);
+  assert.ok(processSeo.jsonLd.some((n) => n["@type"] === "FAQPage"));
+  assert.ok(processSeo.jsonLd.some((n) => n["@type"] === "BreadcrumbList"));
+  assert.ok(!processSeo.jsonLd.some((n) => n["@type"] === "HowTo"));
 });
