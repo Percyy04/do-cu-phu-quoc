@@ -14,9 +14,9 @@ import {
 import { displayPhone, telephone } from "./contact.ts";
 import { money } from "./money.ts";
 import { onRouteClick } from "./storeRoutes.ts";
+import { copyTextReliable } from "./clipboard.ts";
 import {
   buildZaloCheckoutUrl,
-  copyTextReliable,
   formatZaloOrderMessage,
   type CartLine,
 } from "./useCart.ts";

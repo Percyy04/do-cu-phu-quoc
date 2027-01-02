@@ -324,7 +324,12 @@ export function ProductDetailPage({
           {item.status === "Còn hàng" && (
             <div className="bt-pdp-inquiry">
               <h3>Hẹn xem món này</h3>
-              <InquiryForm product={item.id} preview={preview} />
+              <InquiryForm
+                product={item.id}
+                productName={item.name}
+                productCategory={productCategories(item).join(", ")}
+                preview={preview}
+              />
             </div>
           )}
         </div>

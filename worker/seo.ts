@@ -1,7 +1,14 @@
 import { brand, brandLogo } from "../src/ui/brand.ts";
 import { articles } from "../src/ui/articles.ts";
-import { address, map } from "../src/ui/contact.ts";
-import { processFaqs } from "../src/ui/data/storeContent.ts";
+import {
+  DEFAULT_DESCRIPTION,
+  STATIC_PUBLIC_PAGES,
+  availabilityUrl,
+  buildBreadcrumbNode,
+  buildLocalBusinessNode,
+  buildStaticPageNodes,
+} from "../src/ui/seo.ts";
+import { money } from "../src/ui/money.ts";
 import type { Product } from "../src/domain/catalog.ts";
 
 export interface PageSeo {
@@ -15,53 +22,6 @@ export interface PageSeo {
   jsonLd: Record<string, unknown>[];
   cacheControl: string;
 }
-
-const DEFAULT_DESCRIPTION =
-  "Xem đồ nội thất, gia dụng và điện máy đã qua sử dụng tại Phú Quốc. Gửi yêu cầu thu mua để cửa hàng liên hệ định giá.";
-
-const STATIC_PUBLIC_PAGES: Record<
-  string,
-  { title: string; description: string; breadcrumb?: string }
-> = {
-  "/": {
-    title: `${brand} | Mua bán đồ cũ tại Phú Quốc`,
-    description: DEFAULT_DESCRIPTION,
-  },
-  "/san-pham": {
-    title: `Sản phẩm | ${brand}`,
-    description:
-      "Danh mục máy lạnh, tủ lạnh, máy giặt, nội thất và đồ gia dụng cũ tại Phú Quốc. Giá công khai, kiểm tra trực tiếp trước khi mua.",
-    breadcrumb: "Sản phẩm",
-  },
-  "/thu-mua": {
-    title: `Thu mua đồ cũ tận nơi | ${brand}`,
-    description:
-      "Thu mua máy lạnh, tủ lạnh, máy giặt, nội thất, đồ quán ăn và homestay cũ tận nơi tại Phú Quốc. Gửi ảnh qua Zalo 0982.631.746 để hẹn xem và định giá.",
-    breadcrumb: "Thu mua",
-  },
-  "/gioi-thieu": {
-    title: `Giới thiệu | ${brand}`,
-    description: `${brand} mua bán và thu mua đồ cũ, điện lạnh, gia dụng, nội thất tại Ấp 7, Cây Thông Ngoài, Phú Quốc. Gọi/Zalo 0982.631.746 để hẹn xem hàng.`,
-    breadcrumb: "Giới thiệu",
-  },
-  "/quy-trinh": {
-    title: `Quy trình mua bán & Câu hỏi thường gặp | ${brand}`,
-    description:
-      "Quy trình 4 bước mua bán, thu mua đồ cũ tận nơi và giải đáp câu hỏi thường gặp tại Phú Quốc. Minh bạch giá, xem hàng trực tiếp trước khi chốt.",
-    breadcrumb: "Quy trình mua bán",
-  },
-  "/bai-viet": {
-    title: `Bài viết hữu ích | ${brand}`,
-    description:
-      "Bảng giá 2026, kinh nghiệm chọn mua, thanh lý và bảo quản máy lạnh, tủ lạnh, máy giặt cũ tại vùng biển Phú Quốc.",
-    breadcrumb: "Bài viết hữu ích",
-  },
-  "/lien-he": {
-    title: `Liên hệ | ${brand}`,
-    description: `Liên hệ ${brand} tại ${address}. Hotline/Zalo 0982.631.746, hỗ trợ 08:00 – 18:30 mỗi ngày.`,
-    breadcrumb: "Liên hệ",
-  },
-};
 
 const PRIVATE_PAGES: Record<string, string> = {
   "/admin": `Quản trị | ${brand}`,
@@ -97,76 +57,6 @@ function absoluteUrl(pathOrUrl: string, origin: string): string {
   } catch {
     return `${origin}${brandLogo}`;
   }
-}
-
-function formatVnd(price: number): string {
-  return `${price.toLocaleString("vi-VN")} ₫`;
-}
-
-function availabilityUrl(status: Product["status"]): string {
-  if (status === "Còn hàng") return "https://schema.org/InStock";
-  if (status === "Giữ chỗ") return "https://schema.org/LimitedAvailability";
-  return "https://schema.org/SoldOut";
-}
-
-function breadcrumb(origin: string, items: Array<[string, string]>) {
-  return {
-    "@type": "BreadcrumbList",
-    itemListElement: items.map(([name, path], idx) => ({
-      "@type": "ListItem",
-      position: idx + 1,
-      name,
-      item: `${origin}${path}`,
-    })),
-  };
-}
-
-function localBusinessNode(origin: string): Record<string, unknown> {
-  return {
-    "@type": "HomeGoodsStore",
-    "@id": `${origin}/#store`,
-    name: brand,
-    url: `${origin}/`,
-    image: `${origin}${brandLogo}`,
-    logo: `${origin}${brandLogo}`,
-    description:
-      "Cửa hàng thu mua và bán lại nội thất, gia dụng và điện máy đã qua sử dụng tại Phú Quốc.",
-    telephone: "+84982631746",
-    priceRange: "₫₫",
-    areaServed: {
-      "@type": "Place",
-      name: "Phú Quốc",
-    },
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: "Ấp 7, Cây Thông Ngoài",
-      addressLocality: "Phú Quốc",
-      addressRegion: "Kiên Giang",
-      addressCountry: "VN",
-    },
-    geo: {
-      "@type": "GeoCoordinates",
-      latitude: 10.23723316192627,
-      longitude: 103.98365783691406,
-    },
-    openingHoursSpecification: [
-      {
-        "@type": "OpeningHoursSpecification",
-        dayOfWeek: [
-          "Monday",
-          "Tuesday",
-          "Wednesday",
-          "Thursday",
-          "Friday",
-          "Saturday",
-          "Sunday",
-        ],
-        opens: "08:00",
-        closes: "18:30",
-      },
-    ],
-    sameAs: [map],
-  };
 }
 
 export function buildSitemapXml(
@@ -215,7 +105,6 @@ export async function resolvePageSeo(
   const indexRobots = siteIndexable ? "index, follow" : "noindex, nofollow";
   const defaultImage = `${origin}${brandLogo}`;
 
-  // Private routes (always noindex)
   if (pathname in PRIVATE_PAGES || pathname.startsWith("/admin/")) {
     return {
       status: 200,
@@ -225,88 +114,13 @@ export async function resolvePageSeo(
       ogType: "website",
       ogImage: defaultImage,
       robots: "noindex, nofollow",
-      jsonLd: [localBusinessNode(origin)],
+      jsonLd: [buildLocalBusinessNode(origin)],
       cacheControl: "no-store",
     };
   }
 
-  // Static public pages
   const staticPage = STATIC_PUBLIC_PAGES[pathname];
   if (staticPage) {
-    const graph: Record<string, unknown>[] =
-      pathname === "/"
-        ? [
-            localBusinessNode(origin),
-            {
-              "@type": "WebSite",
-              "@id": `${origin}/#website`,
-              name: brand,
-              url: `${origin}/`,
-            },
-          ]
-        : pathname === "/gioi-thieu"
-          ? [
-              localBusinessNode(origin),
-              {
-                "@type": "AboutPage",
-                name: staticPage.title,
-                description: staticPage.description,
-                url: `${origin}${pathname}`,
-                about: { "@id": `${origin}/#store` },
-                mainEntity: { "@id": `${origin}/#store` },
-              },
-              breadcrumb(origin, [
-                ["Trang chủ", "/"],
-                [staticPage.breadcrumb ?? staticPage.title, pathname],
-              ]),
-            ]
-          : pathname === "/thu-mua"
-            ? [
-                localBusinessNode(origin),
-                {
-                  "@type": "Service",
-                  name: `Thu mua đồ cũ tận nơi tại Phú Quốc — ${brand}`,
-                  serviceType: "Thu mua đồ cũ tận nơi",
-                  description: staticPage.description,
-                  url: `${origin}${pathname}`,
-                  areaServed: { "@type": "Place", name: "Phú Quốc" },
-                  provider: { "@id": `${origin}/#store` },
-                },
-                breadcrumb(origin, [
-                  ["Trang chủ", "/"],
-                  [staticPage.breadcrumb ?? staticPage.title, pathname],
-                ]),
-              ]
-            : pathname === "/quy-trinh"
-              ? [
-                  localBusinessNode(origin),
-                  {
-                    "@type": "WebPage",
-                    name: staticPage.title,
-                    description: staticPage.description,
-                    url: `${origin}${pathname}`,
-                    about: { "@id": `${origin}/#store` },
-                  },
-                  {
-                    "@type": "FAQPage",
-                    mainEntity: processFaqs.map(([q, a]) => ({
-                      "@type": "Question",
-                      name: q,
-                      acceptedAnswer: { "@type": "Answer", text: a },
-                    })),
-                  },
-                  breadcrumb(origin, [
-                    ["Trang chủ", "/"],
-                    [staticPage.breadcrumb ?? staticPage.title, pathname],
-                  ]),
-                ]
-              : [
-                  localBusinessNode(origin),
-                  breadcrumb(origin, [
-                    ["Trang chủ", "/"],
-                    [staticPage.breadcrumb ?? staticPage.title, pathname],
-                  ]),
-                ];
     return {
       status: 200,
       title: staticPage.title,
@@ -315,7 +129,12 @@ export async function resolvePageSeo(
       ogType: "website",
       ogImage: defaultImage,
       robots: indexRobots,
-      jsonLd: graph,
+      jsonLd: buildStaticPageNodes(
+        origin,
+        pathname,
+        staticPage.title,
+        staticPage.description,
+      ),
       cacheControl:
         pathname === "/san-pham"
           ? "no-cache"
@@ -323,7 +142,6 @@ export async function resolvePageSeo(
     };
   }
 
-  // Product detail route
   const productMatch = /^\/san-pham\/([^/]+)$/.exec(pathname);
   if (productMatch) {
     let id = "";
@@ -337,7 +155,7 @@ export async function resolvePageSeo(
       const canonical = `${origin}/san-pham/${encodeURIComponent(product.id)}`;
       const images = product.images.map((img) => absoluteUrl(img, origin));
       const description =
-        `${product.name} (${product.category}, độ mới ${product.condition}) giá ${formatVnd(product.price)} tại ${product.location}. ${product.description}`.trim();
+        `${product.name} (${product.category}, độ mới ${product.condition}) giá ${money(product.price)} tại ${product.location}. ${product.description}`.trim();
       return {
         status: 200,
         title: `${product.name} | ${brand}`,
@@ -363,7 +181,7 @@ export async function resolvePageSeo(
               seller: { "@id": `${origin}/#store` },
             },
           },
-          breadcrumb(origin, [
+          buildBreadcrumbNode(origin, [
             ["Trang chủ", "/"],
             ["Sản phẩm", "/san-pham"],
             [product.name, `/san-pham/${encodeURIComponent(product.id)}`],
@@ -374,7 +192,6 @@ export async function resolvePageSeo(
     }
   }
 
-  // Article detail route
   const articleMatch = /^\/bai-viet\/([^/]+)$/.exec(pathname);
   if (articleMatch) {
     const slug = articleMatch[1];
@@ -400,7 +217,7 @@ export async function resolvePageSeo(
           },
           mainEntityOfPage: canonical,
         },
-        breadcrumb(origin, [
+        buildBreadcrumbNode(origin, [
           ["Trang chủ", "/"],
           ["Bài viết hữu ích", "/bai-viet"],
           [article.title, `/bai-viet/${encodeURIComponent(article.slug)}`],
@@ -430,7 +247,6 @@ export async function resolvePageSeo(
     }
   }
 
-  // Real HTTP 404 for unknown routes / deleted or hidden products
   return {
     status: 404,
     title: `Không tìm thấy trang | ${brand}`,
@@ -439,7 +255,7 @@ export async function resolvePageSeo(
     ogType: "website",
     ogImage: defaultImage,
     robots: "noindex, nofollow",
-    jsonLd: [localBusinessNode(origin)],
+    jsonLd: [buildLocalBusinessNode(origin)],
     cacheControl: "no-store",
   };
 }
@@ -454,7 +270,7 @@ export function renderSeoHtml(assetResponse: Response, seo: PageSeo): Response {
     headers.delete("x-robots-tag");
   }
 
-  const transformed = new HTMLRewriter()
+  return new HTMLRewriter()
     .on("title", {
       element(el) {
         el.setInnerContent(seo.title);
@@ -526,6 +342,4 @@ export function renderSeoHtml(assetResponse: Response, seo: PageSeo): Response {
         headers,
       }),
     );
-
-  return transformed;
 }

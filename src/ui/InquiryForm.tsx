@@ -1,16 +1,23 @@
 import { useState, type FormEvent } from "react";
 import { MessageCircle } from "lucide-react";
+import { formatLeadDetails } from "../domain/catalog.ts";
 import { brand } from "./brand.ts";
+import { copyTextReliable } from "./clipboard.ts";
 import { zalo } from "./contact.ts";
 import { trackStoreAction } from "./storeEvents.ts";
-import { copyTextReliable } from "./useCart.ts";
 import { TurnstileWidget } from "./TurnstileWidget.tsx";
 
 export function InquiryForm({
   product,
+  productName,
+  productCategory,
+  categories,
   preview,
 }: {
   product?: string;
+  productName?: string;
+  productCategory?: string;
+  categories?: readonly string[];
   preview: boolean;
 }) {
   const [status, setStatus] = useState<
@@ -42,7 +49,9 @@ export function InquiryForm({
     }
     setStatus("pending");
     try {
-      const detailsText = String(data.get("details") ?? "").trim();
+      const category = product ? "" : String(data.get("category") ?? "").trim();
+      const rawDetails = String(data.get("details") ?? "").trim();
+      const detailsText = formatLeadDetails(category, rawDetails);
       const response = await fetch("/api/requests", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -55,8 +64,10 @@ export function InquiryForm({
       });
       if (response.status === 201) {
         trackStoreAction("request_submitted", product ? "purchase" : "buyback");
+        const itemLabel = productName ? `${productName} (${product})` : product;
+        const catNote = productCategory ? ` — Loại hàng: ${productCategory}` : "";
         const summary = product
-          ? `Chào ${brand}, tôi muốn hẹn xem sản phẩm (${product}). SĐT: ${normalizedPhone}`
+          ? `Chào ${brand}, tôi muốn hẹn xem sản phẩm ${itemLabel}${catNote}. SĐT: ${normalizedPhone}`
           : `Chào ${brand}, tôi cần thanh lý đồ cũ:\n${detailsText}\nSĐT: ${normalizedPhone}`;
         setSentMessage(summary);
         setCopied(false);
@@ -117,17 +128,48 @@ export function InquiryForm({
 
   return (
     <form className="inquiry" onSubmit={send}>
+      {product && (productName || productCategory) && (
+        <div className="inquiry-item">
+          {productName && (
+            <div>
+              <span>Sản phẩm:</span> <b>{productName}</b>
+            </div>
+          )}
+          {productCategory && (
+            <div>
+              <span>Loại hàng:</span> <b>{productCategory}</b>
+            </div>
+          )}
+        </div>
+      )}
       {!product && (
-        <label>
-          Món đồ, tình trạng và khu vực
-          <textarea
-            name="details"
-            required
-            maxLength={600}
-            rows={5}
-            placeholder="Ví dụ: Bàn gỗ 4 ghế, còn chắc chắn, tại An Thới"
-          />
-        </label>
+        <>
+          {categories && categories.length > 0 && (
+            <label>
+              Loại hàng (tùy chọn)
+              <select name="category" defaultValue="">
+                <option value="">-- Chọn loại hàng --</option>
+                {categories.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+                <option value="Thanh lý trọn gói">Thanh lý trọn gói</option>
+                <option value="Khác">Khác</option>
+              </select>
+            </label>
+          )}
+          <label>
+            Món đồ, tình trạng và khu vực
+            <textarea
+              name="details"
+              required
+              maxLength={500}
+              rows={5}
+              placeholder="Ví dụ: Bàn gỗ 4 ghế, còn chắc chắn, tại An Thới"
+            />
+          </label>
+        </>
       )}
       <label>
         Số điện thoại

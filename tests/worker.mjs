@@ -301,6 +301,9 @@ test("Worker: full CRUD, R2 images, caching, ETag, categories, and logout", asyn
     "cf-turnstile-response": "valid-token",
   };
   await request("/api/requests", "POST", buy, 201);
+  const dashBeforeDelete = await (await request("/api/admin")).json();
+  assert.equal(dashBeforeDelete.requests[0].category, "Đồ gỗ");
+  assert.equal(dashBeforeDelete.requests[0].details, "Loại hàng: Đồ gỗ");
   await request(
     "/api/admin/products/" + saved.id,
     "PUT",
@@ -314,6 +317,7 @@ test("Worker: full CRUD, R2 images, caching, ETag, categories, and logout", asyn
   await request("/api/admin/categories", "POST", { previous: "Đồ gỗ", next: "" }, 204);
   const dashAfter = await (await request("/api/admin")).json();
   assert.equal(dashAfter.requests[0].title, "Tủ mới");
+  assert.equal(dashAfter.requests[0].details, "Loại hàng: Đồ gỗ");
 
   // Follow-up update
   await request(

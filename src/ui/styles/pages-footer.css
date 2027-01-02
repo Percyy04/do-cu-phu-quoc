@@ -677,6 +677,20 @@
   gap: 12px;
   margin-top: 12px;
 }
+.inquiry-item {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid #cce8d1;
+  border-radius: 4px;
+  background: #f4faf5;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--bt-ink);
+}
+.inquiry-item span {
+  color: var(--bt-muted);
+}
 .inquiry label {
   display: grid;
   gap: 6px;
@@ -684,10 +698,19 @@
   font-weight: 700;
 }
 .inquiry input,
+.inquiry select,
 .inquiry textarea {
   font-weight: 400;
+  border: 1px solid var(--bt-border-strong);
   border-radius: 4px;
   padding: 10px 12px;
+  background: #fff;
+  color: var(--bt-ink);
+}
+.inquiry select {
+  width: 100%;
+  min-width: 0;
+  font: inherit;
 }
 .inquiry .primary {
   background: var(--bt-green);

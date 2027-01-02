@@ -18,6 +18,8 @@ test("accept purchase and collection requests", async () => {
   for (const row of [buy, { ...buy, product: null, details: "Tủ gỗ" }])
     assert.ok(await submit(row, products, inbox));
   assert.equal(rows.length, 2);
+  assert.match(rows[0].details, /^Loại hàng: .+/);
+  assert.equal(rows[1].details, "Tủ gỗ");
 });
 test("invalid requests never reach storage", async () => {
   for (const patch of [
@@ -136,4 +138,43 @@ test("SEO distinguishes public URLs, filters and reviewed articles", async () =>
   assert.ok(
     live.schema["@graph"].some((entry) => entry["@type"] === "Product"),
   );
+});
+
+test("Shared lead/category/timestamp helpers handle edge cases", async () => {
+  const {
+    formatLeadDetails,
+    formatProductCategories,
+    parseLeadDetails,
+  } = await import("../src/domain/catalog.ts");
+  const { parseLeadTime } = await import("../src/ui/admin/leadFormat.ts");
+
+  assert.equal(formatProductCategories(null, null), null);
+  assert.equal(
+    formatProductCategories("Tủ lạnh cũ", JSON.stringify(["Tủ lạnh cũ", "Điện lạnh"])),
+    "Tủ lạnh cũ, Điện lạnh",
+  );
+  assert.equal(formatProductCategories("Tủ lạnh cũ", "{bad-json"), "Tủ lạnh cũ");
+
+  const combined = formatLeadDetails("Máy giặt cũ", "LG 9kg, Dương Đông");
+  assert.deepEqual(parseLeadDetails(combined), {
+    category: "Máy giặt cũ",
+    body: "LG 9kg, Dương Đông",
+  });
+  assert.deepEqual(parseLeadDetails("Loại hàng: Máy lạnh cũ"), {
+    category: "Máy lạnh cũ",
+    body: "",
+  });
+  assert.deepEqual(parseLeadDetails("Loại hàng: Cũ", "Mới từ DB"), {
+    category: "Mới từ DB",
+    body: "",
+  });
+  assert.deepEqual(parseLeadDetails("Bàn gỗ cũ"), {
+    category: "",
+    body: "Bàn gỗ cũ",
+  });
+
+  const sqliteTs = parseLeadTime("2027-01-02 15:00:00");
+  const isoTs = parseLeadTime("2027-01-02T15:00:00Z");
+  assert.ok(!Number.isNaN(sqliteTs));
+  assert.equal(sqliteTs, isoTs);
 });

@@ -3,75 +3,30 @@ import { X, Upload, Star, Trash2 } from "lucide-react";
 import {
   productCategories,
   stock,
-  workflow,
   type Product,
   type Lead,
 } from "../../domain/catalog.ts";
 import { formatPriceInput, parsePriceInput } from "../money.ts";
 import { call } from "./client.ts";
+import { compressImage, MAX_RAW_IMAGE_BYTES } from "./compressImage.ts";
+import { LeadDetailModal } from "./LeadDetailModal.tsx";
+import "./editor.css";
+
 export type Edit =
   | { kind: "product"; item?: Product }
   | { kind: "category"; name?: string }
   | { kind: "lead"; lead: Lead };
 
-const MAX_IMAGE_PIXELS = 25_000_000;
-const MAX_IMAGE_DIMENSION = 1500;
-const MAX_RAW_IMAGE_BYTES = 25 * 1024 * 1024;
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
-
-async function compressImage(file: File): Promise<File> {
-  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-    throw Error("Chỉ hỗ trợ ảnh JPG, PNG hoặc WebP.");
-  }
-  let bitmap: ImageBitmap;
-  try {
-    bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-  } catch {
-    throw Error("Không đọc được file ảnh.");
-  }
-  try {
-    if (bitmap.width * bitmap.height > MAX_IMAGE_PIXELS) {
-      throw Error("Ảnh vượt quá 25 megapixel.");
-    }
-    const scale = Math.min(
-      1,
-      MAX_IMAGE_DIMENSION / Math.max(bitmap.width, bitmap.height),
-    );
-    const width = Math.max(1, Math.round(bitmap.width * scale));
-    const height = Math.max(1, Math.round(bitmap.height * scale));
-    const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = height;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) throw Error("Trình duyệt không hỗ trợ nén ảnh.");
-    ctx.drawImage(bitmap, 0, 0, width, height);
-
-    const toBlob = (type: string, quality: number) =>
-      new Promise<Blob | null>((resolve) =>
-        canvas.toBlob(resolve, type, quality),
-      );
-
-    let blob = await toBlob("image/webp", 0.82);
-    if (!blob || blob.type !== "image/webp") {
-      blob = await toBlob("image/jpeg", 0.85);
-    }
-    if (!blob) throw Error("Không nén được ảnh.");
-    if (blob.size > MAX_IMAGE_BYTES) throw Error("Ảnh sau khi nén vẫn vượt 5 MB.");
-    const ext = blob.type === "image/webp" ? "webp" : "jpg";
-    return new File([blob], `photo.${ext}`, { type: blob.type });
-  } finally {
-    bitmap.close();
-  }
-}
-
 export function Editor({
   edit,
   categories,
+  product: linkedProduct,
   close,
   saved,
 }: {
   edit: Edit;
   categories: string[];
+  product?: Product;
   close: () => void;
   saved: () => void;
 }) {
@@ -87,18 +42,25 @@ export function Editor({
   );
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+
   useEffect(() => {
     ref.current?.showModal();
   }, []);
+
   async function upload(files: File[]) {
     setBusy(true);
     setError("");
     try {
       if (images.length + files.length > 6) throw Error("Tối đa 6 ảnh.");
       for (const file of files) {
-        if (file.size > MAX_RAW_IMAGE_BYTES) throw Error("Mỗi ảnh gốc tối đa 25 MB.");
+        if (file.size > MAX_RAW_IMAGE_BYTES)
+          throw Error("Mỗi ảnh gốc tối đa 25 MB.");
         const compressed = await compressImage(file);
-        const { url } = await call<{ url: string }>("/images", "POST", compressed);
+        const { url } = await call<{ url: string }>(
+          "/images",
+          "POST",
+          compressed,
+        );
         setImages((old) => [...old, url]);
       }
     } catch (e) {
@@ -107,6 +69,7 @@ export function Editor({
       setBusy(false);
     }
   }
+
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
@@ -114,13 +77,14 @@ export function Editor({
     const data = Object.fromEntries(new FormData(event.currentTarget));
     setBusy(true);
     try {
-      if (edit.kind === "category")
+      if (edit.kind === "category") {
         await call("/categories", "POST", {
           previous: edit.name ?? "",
           next: data.name,
         });
-      else if (lead) await call("/requests/" + lead.id, "PUT", data);
-      else {
+      } else if (lead) {
+        await call("/requests/" + lead.id, "PUT", data);
+      } else {
         if (!images.length) throw Error("Cần ít nhất một ảnh.");
         if (!selectedCategories.length)
           throw Error("Chọn ít nhất một danh mục.");
@@ -151,6 +115,7 @@ export function Editor({
       setBusy(false);
     }
   }
+
   return (
     <dialog
       className="editor"
@@ -184,29 +149,7 @@ export function Editor({
             </label>
           </>
         ) : lead ? (
-          <>
-            <h2 id="editor-title">Yêu cầu #{lead.id}</h2>
-            <p>{lead.title || lead.product || "Thu mua tận nơi"}</p>
-            <p>{lead.details}</p>
-            <a href={"tel:" + lead.phone}>{lead.phone}</a>
-            <label>
-              Tiến độ
-              <select name="status" defaultValue={lead.status}>
-                {workflow.map((s) => (
-                  <option key={s}>{s}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Ghi chú nội bộ
-              <textarea
-                name="note"
-                maxLength={1500}
-                rows={5}
-                defaultValue={lead.note}
-              />
-            </label>
-          </>
+          <LeadDetailModal lead={lead} product={linkedProduct} />
         ) : (
           <>
             <h2 id="editor-title">{item ? "Sửa" : "Thêm"} sản phẩm</h2>
@@ -355,7 +298,7 @@ export function Editor({
                 disabled={busy}
                 accept="image/jpeg,image/png,image/webp"
                 onChange={(e) => {
-                  upload(Array.from(e.target.files ?? []));
+                  void upload(Array.from(e.target.files ?? []));
                   e.target.value = "";
                 }}
               />

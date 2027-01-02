@@ -71,31 +71,6 @@ export function buildZaloCheckoutUrl() {
   return zalo;
 }
 
-export async function copyTextReliable(text: string): Promise<boolean> {
-  try {
-    if (navigator.clipboard && window.isSecureContext) {
-      await navigator.clipboard.writeText(text);
-      return true;
-    }
-  } catch {
-    // Fall through to legacy textarea copy (works on LAN HTTP).
-  }
-  try {
-    const area = document.createElement("textarea");
-    area.value = text;
-    area.setAttribute("readonly", "");
-    area.style.position = "fixed";
-    area.style.top = "-9999px";
-    document.body.appendChild(area);
-    area.select();
-    const ok = document.execCommand("copy");
-    document.body.removeChild(area);
-    return ok;
-  } catch {
-    return false;
-  }
-}
-
 export function useCart(products: readonly Product[]) {
   const [entries, setEntries] = useState<CartEntry[]>([]);
   useEffect(() => setEntries(readCart()), []);

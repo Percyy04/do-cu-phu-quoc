@@ -1,6 +1,7 @@
 import { DatabaseSync } from "node:sqlite";
 import type { Repository } from "../application/manage.ts";
 import {
+  formatProductCategories,
   productCategories,
   type Product,
   type Lead,
@@ -70,10 +71,26 @@ export function connect(
     requests: () =>
       db
         .prepare(
-          `SELECT r.*,coalesce(json_extract(p.data,'$.name'),h.title) title,coalesce(t.status,'Mới') status,coalesce(t.note,'') note
+          `SELECT r.*,coalesce(json_extract(p.data,'$.name'),h.title) title,
+ json_extract(p.data,'$.category') product_category,
+ json_extract(p.data,'$.categories') product_categories,
+ coalesce(t.status,'Mới') status,coalesce(t.note,'') note
  FROM requests r LEFT JOIN products p ON p.id=r.product LEFT JOIN history h ON h.id=r.product LEFT JOIN tracking t ON t.id=r.id ORDER BY r.id DESC`,
         )
-        .all() as unknown as Lead[],
+        .all()
+        .map((row) => {
+          const { product_category, product_categories, ...rest } = row as Record<
+            string,
+            unknown
+          >;
+          return {
+            ...rest,
+            category: formatProductCategories(
+              product_category,
+              product_categories,
+            ),
+          } as Lead;
+        }),
     hasImage: (url) =>
       products.some((p) => p.images.includes(url)) ||
       !!db.prepare("SELECT 1 FROM images WHERE url=?").get(url),

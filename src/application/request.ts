@@ -1,4 +1,8 @@
-import type { Product } from "../domain/catalog.ts";
+import {
+  formatLeadDetails,
+  productCategories,
+  type Product,
+} from "../domain/catalog.ts";
 export type Inquiry = {
   phone: string;
   product: string | null;
@@ -21,10 +25,17 @@ export async function submit(
     details.length > 600
   )
     return false;
-  if (
-    product === null ? !details.trim() : !products.some((p) => p.id === product)
-  )
-    return false;
-  await inbox.save({ phone, product: product!, details: details.trim() });
+  const trimmed = details.trim();
+  if (product === null) {
+    if (!trimmed) return false;
+    await inbox.save({ phone, product: null, details: trimmed });
+    return true;
+  }
+  const matched = products.find((p) => p.id === product);
+  if (!matched) return false;
+  const cats = productCategories(matched).join(", ");
+  // Snapshot category into details so deleted products keep it in history.
+  const savedDetails = trimmed || formatLeadDetails(cats, "");
+  await inbox.save({ phone, product: matched.id, details: savedDetails });
   return true;
 }

@@ -1,6 +1,7 @@
 import { Invalid, type Repository } from "../src/application/manage.ts";
 import type { Inbox } from "../src/application/request.ts";
 import {
+  formatProductCategories,
   productCategories,
   type Lead,
   type Product,
@@ -87,6 +88,8 @@ export function createD1Repo(db: D1Database): {
              r.created,
              r.product,
              coalesce(json_extract(p.data, '$.name'), h.title) AS title,
+             json_extract(p.data, '$.category') AS product_category,
+             json_extract(p.data, '$.categories') AS product_categories,
              coalesce(t.status, 'Mới') AS status,
              coalesce(t.note, '') AS note
            FROM requests r
@@ -95,8 +98,16 @@ export function createD1Repo(db: D1Database): {
            LEFT JOIN tracking t ON t.id = r.id
            ORDER BY r.id DESC`,
         )
-        .all<Lead>();
-      return results;
+        .all<
+          Lead & {
+            product_category: string | null;
+            product_categories: string | null;
+          }
+        >();
+      return results.map(({ product_category, product_categories, ...lead }) => ({
+        ...lead,
+        category: formatProductCategories(product_category, product_categories),
+      }));
     },
 
     async hasImage(url) {

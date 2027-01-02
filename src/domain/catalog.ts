@@ -17,6 +17,45 @@ export function productCategories(
   const list = item.categories?.length ? item.categories : [item.category];
   return [...new Set(list.filter(Boolean))];
 }
+
+export function formatProductCategories(
+  rawCategory: unknown,
+  rawCategories: unknown,
+): string | null {
+  if (typeof rawCategory !== "string" || !rawCategory) return null;
+  let categories: string[] | undefined;
+  if (typeof rawCategories === "string") {
+    try {
+      const parsed: unknown = JSON.parse(rawCategories);
+      if (Array.isArray(parsed)) {
+        categories = parsed.filter((c): c is string => typeof c === "string");
+      }
+    } catch {
+      // Fall back to single category field.
+    }
+  }
+  return productCategories({ category: rawCategory, categories }).join(", ");
+}
+
+const LEAD_CATEGORY_PREFIX = "Loại hàng: ";
+
+export function formatLeadDetails(category: string, details: string): string {
+  const cat = category.trim();
+  const body = details.trim();
+  if (!cat) return body.slice(0, 600);
+  return (body ? `${LEAD_CATEGORY_PREFIX}${cat}\n${body}` : `${LEAD_CATEGORY_PREFIX}${cat}`).slice(0, 600);
+}
+
+export function parseLeadDetails(
+  details: string,
+  fallbackCategory?: string | null,
+): { category: string; body: string } {
+  const raw = details.trim();
+  const match = raw.match(/^Loại hàng:\s*([^\n]+)(?:\n([\s\S]*))?$/);
+  const category = fallbackCategory?.trim() || match?.[1]?.trim() || "";
+  const body = match ? (match[2] ?? "").trim() : raw;
+  return { category, body };
+}
 function normalize(value: string) {
   return value
     .toLowerCase()
@@ -77,6 +116,7 @@ export type Lead = {
   created: string;
   product: string | null;
   title: string | null;
+  category?: string | null;
   status: (typeof workflow)[number];
   note: string;
 };
